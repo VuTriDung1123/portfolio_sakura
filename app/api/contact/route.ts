@@ -4,6 +4,7 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import {
   getFormString,
   isSingleValidEmail,
+  matchesAttachmentMagicBytes,
   stripCrlf,
   validateAttachmentFile,
 } from "@/lib/security";
@@ -157,7 +158,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Validate attachment server-side (size, extension, MIME, filename)
+    // 2. Validate attachment server-side (size, extension, MIME, magic bytes, filename)
     const attachments: { filename: string; content: Buffer }[] = [];
     if (fileEntry instanceof File && fileEntry.size > 0 && fileEntry.name !== "undefined") {
       const check = validateAttachmentFile(fileEntry);
@@ -165,6 +166,12 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: check.error }, { status: 400 });
       }
       const buffer = Buffer.from(await fileEntry.arrayBuffer());
+      if (!matchesAttachmentMagicBytes(check.ext, buffer)) {
+        return NextResponse.json(
+          { error: "Nội dung file không khớp với định dạng khai báo." },
+          { status: 400 },
+        );
+      }
       attachments.push({
         filename: check.filename,
         content: buffer,

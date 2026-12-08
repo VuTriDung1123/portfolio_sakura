@@ -33,7 +33,7 @@ export const ALLOWED_ALL_SECTION_KEYS = new Set<string>([
   ...PRIVATE_SECTION_KEYS,
 ]);
 
-export const ALLOWED_GUESTBOOK_ICONS = [
+export const SAKURA_GUESTBOOK_ICONS = [
   "🌸",
   "🍡",
   "🦊",
@@ -44,6 +44,25 @@ export const ALLOWED_GUESTBOOK_ICONS = [
   "🎎",
   "🎏",
   "🍣",
+] as const;
+
+export const HACKER_GUESTBOOK_ICONS = [
+  "👾",
+  "💀",
+  "⚡",
+  "🔐",
+  "🖥️",
+  "🤖",
+  "🛰️",
+  "📡",
+  "🟢",
+  "🔥",
+] as const;
+
+// Shared icon superset with hacker-portfolio (same PostgreSQL Guestbook table)
+export const ALLOWED_GUESTBOOK_ICONS = [
+  ...SAKURA_GUESTBOOK_ICONS,
+  ...HACKER_GUESTBOOK_ICONS,
 ] as const;
 
 export const GUESTBOOK_MAX_ROWS = 7;
@@ -200,7 +219,7 @@ export function sanitizeFilename(rawName: string): string {
 
 export function validateAttachmentFile(
   file: File,
-): { ok: true; filename: string } | { ok: false; error: string } {
+): { ok: true; filename: string; ext: string } | { ok: false; error: string } {
   if (file.size > MAX_ATTACHMENT_BYTES) {
     return { ok: false, error: "File đính kèm quá lớn (tối đa 4MB)." };
   }
@@ -218,7 +237,53 @@ export function validateAttachmentFile(
   if (!ALLOWED_ATTACHMENT_MIMES.has(mime)) {
     return { ok: false, error: "Loại MIME của file đính kèm không hợp lệ." };
   }
-  return { ok: true, filename };
+  return { ok: true, filename, ext };
+}
+
+/**
+ * Verifies file signature (magic bytes) against the declared extension to block
+ * disguised uploads (synced with hacker-portfolio).
+ */
+export function matchesAttachmentMagicBytes(ext: string, buf: Buffer): boolean {
+  if (ext === ".txt" || ext === ".md" || ext === ".csv") {
+    return !buf.includes(0x00);
+  }
+  if (buf.length < 4) return false;
+  switch (ext) {
+    case ".pdf":
+      return buf.subarray(0, 5).toString("ascii") === "%PDF-";
+    case ".png":
+      return (
+        buf[0] === 0x89 &&
+        buf[1] === 0x50 &&
+        buf[2] === 0x4e &&
+        buf[3] === 0x47
+      );
+    case ".jpg":
+    case ".jpeg":
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    case ".gif": {
+      const hdr = buf.subarray(0, 6).toString("ascii");
+      return hdr === "GIF87a" || hdr === "GIF89a";
+    }
+    case ".webp":
+      return (
+        buf.length >= 12 &&
+        buf.subarray(0, 4).toString("ascii") === "RIFF" &&
+        buf.subarray(8, 12).toString("ascii") === "WEBP"
+      );
+    case ".docx":
+      return buf[0] === 0x50 && buf[1] === 0x4b;
+    case ".doc":
+      return (
+        buf[0] === 0xd0 &&
+        buf[1] === 0xcf &&
+        buf[2] === 0x11 &&
+        buf[3] === 0xe0
+      );
+    default:
+      return false;
+  }
 }
 
 export function getFormString(

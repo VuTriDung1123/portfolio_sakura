@@ -397,11 +397,22 @@ export async function deleteGuestbookEntry(id: string) {
   }
 }
 
-// --- 5. OPTIMIZED BULK FETCH ---
+// --- 5. OPTIMIZED BULK FETCH (lightweight select — omits Markdown bodies on homepage) ---
 export async function getHomePageData() {
   try {
     const [allPosts, pageSections] = await Promise.all([
-      prisma.post.findMany({ orderBy: { createdAt: "desc" } }),
+      prisma.post.findMany({
+        select: {
+          id: true,
+          titleVi: true,
+          titleEn: true,
+          titleJp: true,
+          tag: true,
+          images: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
       prisma.pageSection.findMany({
         where: {
           sectionKey: { in: Array.from(ALLOWED_PUBLIC_SECTION_KEYS) },

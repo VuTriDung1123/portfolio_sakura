@@ -16,7 +16,7 @@
 - **🛠 Dynamic CMS Admin (`/admin`)**: manage Hero, About, Profile, Career, Skills, Experience, Contact, FAQ, AI Brain Config, Markdown Blog/Projects, Guestbook Moderation, and Visit/Chat Analytics
 - **🤖 Dual-Core AI Chatbot (`/api/chat`)**: multi-turn conversation history via Gemini API with model fallback and server-side chat logging
 - **🎋 Ema Guestbook (`/guestbook`)**: interactive 7×10 wooden wishing rack backed by PostgreSQL with server validation & admin moderation
-- **✉️ Direct Contact Form (`/faq`, `/api/contact`)**: protected by Google reCAPTCHA v2, IP rate limiting, single-email validation, and strict attachment allowlist (max 4 MB)
+- **✉️ Direct Contact Form (`/faq`, `/api/contact`)**: protected by Google reCAPTCHA v2, IP rate limiting, single-email validation, and strict attachment allowlist with **magic-byte verification** (max 4 MB)
 - **📱 PWA Support**: web manifest, app icons, and lightweight Service Worker (`/sw.js`) compatible with Next.js 16 Turbopack
 
 ---
@@ -30,7 +30,7 @@
 | Animation | Framer Motion |
 | Auth | NextAuth v4 (JWT) + `bcrypt` |
 | Database | PostgreSQL + Prisma ORM |
-| AI | Google Generative AI (Gemini) |
+| AI | `@google/genai` (Gemini API, 4-model fallback) |
 | Email | Nodemailer + Google reCAPTCHA v2 |
 | Deployment | Vercel |
 
