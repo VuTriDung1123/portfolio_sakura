@@ -10,15 +10,15 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
-    "@prisma/client": "5.19.1",
+    "@google/genai": "^3.8.0",
+    "@prisma/client": "^5.22.0",
     "@uiw/react-md-editor": "^4.1.2",
     "bcrypt": "^6.0.0",
     "framer-motion": "^12.35.2",
     "next": "^16.5.1",
     "next-auth": "^4.24.15",
     "nodemailer": "^10.6.4",
-    "prisma": "5.19.1",
+    "prisma": "^5.22.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-google-recaptcha": "^3.1.0",
