@@ -19,7 +19,7 @@ export default function ScrollReveal({
   const ref = useRef(null);
   // once: true giúp hiệu ứng chỉ chạy 1 lần khi cuộn tới, không bị giật lag
   // margin: "-50px" giúp phần tử bắt đầu hiện khi nó vào vùng nhìn thấy 50px
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
+  const isInView = useInView(ref, { once: true, amount: "some" });
   const mainControls = useAnimation();
 
   useEffect(() => {

@@ -1,295 +1,121 @@
 # 🌸 Sakura Personal Portfolio - Web Edition
 
-![Next.js](https://img.shields.io/badge/Next.js-14-black)
+![Next.js](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
+![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-> A dynamic, multilingual personal portfolio platform with an integrated Admin Dashboard and Dual-Core AI Assistant, built with Next.js.
+> A dynamic, multilingual personal portfolio platform with a NextAuth-protected Admin Dashboard, Ema Wishing Guestbook, Contact Form (reCAPTCHA + SMTP), and Dual-Core Gemini AI Assistant, built with Next.js App Router.
 
 ---
 
-## 📸 Preview
+## ✨ Core Features
 
-![Homepage Preview](./public/screenshots/homepage.png)
-
-> Screenshot should include:
-> - Sakura theme
-> - AI chatbot opened
-> - Background animation visible
-
----
-
-# 🧠 Overview
-
-Sakura Personal Portfolio is a dynamic full-stack portfolio system designed as:
-
-- A professional online CV platform
-- A Headless CMS backend for Android apps
-- A centralized database-driven content system
-- An AI-enhanced interactive experience
+- **🌍 Multilingual (EN / VI / JP)** across homepage, blog, FAQ, guestbook, and AI chatbot
+- **🛠 Dynamic CMS Admin (`/admin`)**: manage Hero, About, Profile, Career, Skills, Experience, Contact, FAQ, AI Brain Config, Markdown Blog/Projects, Guestbook Moderation, and Visit/Chat Analytics
+- **🤖 Dual-Core AI Chatbot (`/api/chat`)**: multi-turn conversation history via Gemini API with model fallback and server-side chat logging
+- **🎋 Ema Guestbook (`/guestbook`)**: interactive 7×10 wooden wishing rack backed by PostgreSQL with server validation & admin moderation
+- **✉️ Direct Contact Form (`/faq`, `/api/contact`)**: protected by Google reCAPTCHA v2, IP rate limiting, single-email validation, and strict attachment allowlist (max 4 MB)
+- **📱 PWA Support**: web manifest, app icons, and lightweight Service Worker (`/sw.js`) compatible with Next.js 16 Turbopack
 
 ---
 
-# ❗ Problem Statement
-
-Traditional portfolio websites are:
-
-- Hardcoded
-- Static
-- Hard to update
-- Not scalable across platforms
-
-This project introduces:
-
-- Dynamic database content
-- Centralized backend API
-- Cross-platform synchronization
-
----
-
-# ✨ Core Features
-
-## 🌍 Multilingual System
-- English
-- Vietnamese
-- Japanese
-
-## 🛠 Dynamic Content Management
-- Hero
-- About
-- Skills
-- Experience
-- Contact
-- Blog & Projects (CRUD)
-
-## 🤖 Dual-Core AI Chatbot
-- Sakura Mode (Friendly personality)
-- Hacker Mode (Logical personality)
-
----
-
-## 🎨 UI Modes
-
-| Sakura Mode | Hacker Mode |
-|-------------|-------------|
-| ![](./public/screenshots/sakura.png) | ![](./public/screenshots/hacker.png) |
-
----
-
-## 🧩 Admin Dashboard
-
-- Secure admin route
-- Manage sections
-- Manage blog posts
-- Real-time updates
-
----
-
-## 🔐 Admin Panel Preview
-
-![Admin Dashboard](./public/screenshots/admin_login.png)
-
-![Admin Blogs](./public/screenshots/admin_blogs.png)
-
-![Admin Sections](./public/screenshots/admin_sections.png)
-
----
-
-# 🏗 Architecture
-
-## High-Level Architecture
-
-```
-Client
-  ↓
-Next.js (App Router)
-  ↓
-Server Actions / API Routes
-  ↓
-Prisma ORM
-  ↓
-PostgreSQL
-```
-
-![Architecture Diagram](./public/screenshots/architecture.png)
-
----
-
-# 🛠 Tech Stack
+## 🛠 Tech Stack
 
 | Category | Technology |
 |----------|------------|
-| Language | TypeScript |
-| Framework | Next.js |
-| Styling | Tailwind CSS |
+| Language | TypeScript (Strict) |
+| Framework | Next.js 16 (App Router) + React 19 |
 | Animation | Framer Motion |
-| Database | PostgreSQL |
-| ORM | Prisma |
+| Auth | NextAuth v4 (JWT) + `bcrypt` |
+| Database | PostgreSQL + Prisma ORM |
+| AI | Google Generative AI (Gemini) |
+| Email | Nodemailer + Google reCAPTCHA v2 |
 | Deployment | Vercel |
 
 ---
 
-# ⚙ Installation
+## ⚙ Installation & Setup
 
-## Prerequisites
+### Prerequisites
+- Node.js `>= 20.9.0`
+- PostgreSQL database
 
-- Node.js >= 18
-- PostgreSQL
-- npm or yarn
-
-## Clone Repository
-
-```bash
-git clone https://github.com/VuTriDung1123/Personal_Portfolio_VuTriDung_Sakura_DynamicWeb
-cd Personal_Portfolio_VuTriDung_Sakura_DynamicWeb
-```
-
-## Install Dependencies
-
+### 1. Install dependencies
 ```bash
 npm install
 ```
 
-## Setup Database
+### 2. Configure environment variables
+Copy `.env.example` to `.env` and fill in real secrets (never commit `.env`):
+```bash
+cp .env.example .env
+```
 
+Required variables:
+- `POSTGRES_PRISMA_URL` — pooled PostgreSQL connection URL
+- `POSTGRES_URL_NON_POOLING` — direct PostgreSQL connection URL (for schema pushes/migrations)
+- `NEXTAUTH_SECRET` — strong random secret (`openssl rand -base64 32`)
+- `NEXTAUTH_URL` — canonical site URL (e.g. `http://localhost:3000` or `https://your-domain.com`)
+- `GEMINI_API_KEY` — Google Gemini API key
+- `EMAIL_USER` / `EMAIL_PASS` — Gmail address and 16-char App Password
+- `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` / `RECAPTCHA_SECRET_KEY` — Google reCAPTCHA v2 keys
+
+Optional variables:
+- `API_ADMIN_TOKEN` — strong token (`>= 32` chars) to authorize `Authorization: Bearer <token>` on admin REST endpoints (e.g. Android admin client)
+- `ALLOWED_CORS_ORIGINS` — comma-separated origins allowed for cross-origin admin API calls
+- `NEXT_IMAGE_DOMAINS` — comma-separated extra HTTPS hostnames allowed in `next/image`
+
+### 3. Push Prisma schema & seed Admin account
 ```bash
 npx prisma generate
 npx prisma db push
 ```
 
-## Run Development Server
+Create/update the Admin account securely via environment variables (password must be at least 12 characters):
+```bash
+# PowerShell
+$env:ADMIN_USERNAME="admin"
+$env:ADMIN_PASSWORD="YourStrongPasswordHere!"
+node seed-admin.js
+```
 
+### 4. Run development server
 ```bash
 npm run dev
 ```
 
-Visit:
+---
 
-```
-http://localhost:3000
-```
+## 🌐 REST API Overview
+
+| Endpoint | Method | Access | Description |
+|----------|--------|--------|-------------|
+| `/api/posts` | `GET` | Public | List all posts (ordered newest first) |
+| `/api/posts` | `POST`, `PUT`, `DELETE` | **Admin only** | Create, update, or delete posts (explicit field allowlist) |
+| `/api/sections?key=<key>` | `GET` | Public (`ai_config` is **Admin only**) | Fetch allowlisted page section |
+| `/api/sections` | `POST` | **Admin only** | Upsert page section with URL sanitization |
+| `/api/chat` | `POST` | Public (rate-limited) | Multi-turn Gemini AI assistant + server-side log |
+| `/api/contact` | `POST` | Public (reCAPTCHA + rate-limited) | Send email with validated attachment (max 4 MB) |
+
+Admin endpoints accept either an authenticated NextAuth session cookie or `Authorization: Bearer <API_ADMIN_TOKEN>`.
 
 ---
 
-# 🔧 Environment Variables
+## 🔐 Security Controls
 
-Create `.env` file:
-
-```
-DATABASE_URL="postgresql://user:password@localhost:5432/sakuradb"
-ADMIN_PASSWORD="your_secure_password" (Not show)
-GEMINI_API_KEY="your_api_key_here" (Not show)
-```
-
----
-
-# ▶ Usage
-
-## User Mode
-- Visit homepage
-- Switch language
-- Toggle theme
-- Chat with AI assistant
-
-## Admin Mode
-- Visit `/admin`
-- Login with ADMIN_PASSWORD
-- Manage content dynamically
+- NextAuth v4 JWT sessions (12-hour TTL), mandatory `NEXTAUTH_SECRET` (no hardcoded fallback), timing-equalized `bcrypt` password verification, and login brute-force rate limiting
+- All mutating endpoints and Server Actions require verified admin authentication and strict input/URL validation
+- Private sections (`ai_config`) are blocked from public endpoints and stripped from SSR homepage payloads
+- Security headers configured in `next.config.ts`: `Content-Security-Policy`, `Strict-Transport-Security` (production), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`
+- Explicit `images.remotePatterns` allowlist (`dangerouslyAllowSVG: false`)
+- Note: built-in rate limiting is in-memory per server instance; for globally shared limits on serverless deployments (e.g. Vercel), pair with Upstash Redis or Vercel WAF.
 
 ---
 
-# 🌐 API Documentation
+## 👤 Author
 
-## GET /api/sections?key={section_key}
-
-```json
-{
-  "id": "cuid",
-  "sectionKey": "hero",
-  "contentEn": "...",
-  "contentVi": "...",
-  "contentJp": "..."
-}
-```
-
----
-
-## GET /api/posts
-
-```json
-[
-  {
-    "id": "uuid",
-    "title": "DuckTrack App",
-    "tag": "uni_projects",
-    "language": "vi",
-    "createdAt": "2026-02-13T00:00:00Z"
-  }
-]
-```
-
----
-
-# 🚀 Performance
-
-- Server Components reduce client JS
-- Optimized images via Next/Image
-- Database indexing
-- Efficient SSR rendering
-
-## 📊 Lighthouse Score
-
-### 💻 Desktop
-![Desktop](./public/screenshots/lighthouse-desktop.png)
-
-### 📱 Mobile
-![Mobile](./public/screenshots/lighthouse-mobile.png)
-
----
-
-# 🔐 Security
-
-⚠ Admin currently uses static password via environment variable.  
-For production:
-
-- Use NextAuth/Auth.js
-- Add CSRF protection
-- Implement role-based access control
-
-Prisma protects against SQL Injection by default.
-
----
-
-# 🗺 Roadmap
-
-- Android App integration
-- Markdown blog editor
-- Analytics dashboard
-- Cloud image upload
-
----
-
-# ⚠ Limitations
-
-- No built-in image upload
-- Public read-only APIs
-- AI depends on third-party API
-
----
-
-# 📜 License
-
-MIT License
-
----
-
-# 👤 Author
-
-Vũ Trí Dũng  
+**Vũ Trí Dũng**  
 GitHub: https://github.com/VuTriDung1123  
-Email: dungvutri25@gmail.com  
-
----
-
-⭐ If you find this project useful, please give it a star.
+Email: dungvutri25@gmail.com

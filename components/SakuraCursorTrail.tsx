@@ -2,48 +2,55 @@
 import { useEffect, useRef } from "react";
 
 export default function SakuraCursorTrail() {
-  // Dùng useRef để lưu thời gian lần cuối tạo cánh hoa
   const lastRenderTime = useRef(0);
 
   useEffect(() => {
-    // Hàm xử lý khi chuột di chuyển
+    if (typeof window === "undefined") return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    if (prefersReducedMotion || isCoarsePointer) return;
+
+    const activeTimers = new Set<ReturnType<typeof setTimeout>>();
+    const activePetals = new Set<HTMLSpanElement>();
+
     const handleMouseMove = (e: MouseEvent) => {
       const now = Date.now();
-      // GIỚI HẠN TỐC ĐỘ: Chỉ tạo cánh hoa mới mỗi 40ms.
-      // Nếu không có dòng này, web sẽ rất lag vì tạo quá nhiều element.
       if (now - lastRenderTime.current < 40) return;
       lastRenderTime.current = now;
 
-      // 1. Tạo thẻ span mới cho cánh hoa
       const petal = document.createElement("span");
-      petal.classList.add("cursor-trail-petal"); // Gắn class CSS đã viết ở Bước 2
+      petal.classList.add("cursor-trail-petal");
+      petal.setAttribute("aria-hidden", "true");
 
-      // 2. Random kích thước nhẹ (từ 12px đến 22px)
       const size = Math.random() * 10 + 12;
       petal.style.width = `${size}px`;
       petal.style.height = `${size}px`;
-
-      // 3. Đặt vị trí cánh hoa ngay tại toạ độ chuột
-      // Cộng thêm scrollX/Y để nó vẫn đúng vị trí khi cuộn trang
       petal.style.left = `${e.pageX}px`;
       petal.style.top = `${e.pageY}px`;
 
-      // 4. Thêm vào body
       document.body.appendChild(petal);
+      activePetals.add(petal);
 
-      // 5. Quan trọng: Xóa cánh hoa sau 1 giây (khi animation kết thúc) để dọn rác bộ nhớ
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         petal.remove();
+        activePetals.delete(petal);
+        activeTimers.delete(timer);
       }, 1000);
+      activeTimers.add(timer);
     };
 
-    // Gắn sự kiện vào toàn bộ document
-    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // Dọn dẹp sự kiện khi component bị hủy (để tránh lỗi)
-    return () => document.removeEventListener("mousemove", handleMouseMove);
+    return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
+      activeTimers.forEach((timer) => clearTimeout(timer));
+      activeTimers.clear();
+      activePetals.forEach((petal) => petal.remove());
+      activePetals.clear();
+    };
   }, []);
 
-  // Component này chỉ chạy logic ngầm, không render gì ra giao diện chính
   return null;
 }

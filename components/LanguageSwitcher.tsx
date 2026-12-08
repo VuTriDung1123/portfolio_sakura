@@ -52,6 +52,9 @@ export default function LanguageSwitcher({
     >
       {/* Nút bấm tròn hiển thị Cờ hiện tại */}
       <button
+        type="button"
+        aria-label="Chọn ngôn ngữ / Select language"
+        aria-expanded={isOpen}
         onClick={toggleOpen}
         style={{
           width: "45px",
@@ -97,6 +100,7 @@ export default function LanguageSwitcher({
         >
           {(["vi", "en", "jp"] as Lang[]).map((l) => (
             <button
+              type="button"
               key={l}
               onClick={() => handleSelect(l)}
               style={{

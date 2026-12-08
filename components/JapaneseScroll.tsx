@@ -5,10 +5,10 @@ import { motion } from "framer-motion";
 export default function JapaneseScroll({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scaleY: 0 }}
-      whileInView={{ opacity: 1, scaleY: 1 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 1, ease: "easeInOut" }}
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.7, ease: "easeOut" }}
       style={{
         position: "relative",
         width: "100%",
@@ -115,11 +115,10 @@ export default function JapaneseScroll({ children }: { children: React.ReactNode
       </div>
       
       <div style={{
-        fontFamily: "'Noto Serif', 'Times New Roman', serif",
+        fontFamily: "var(--font-noto-serif), 'Times New Roman', serif",
         color: "#212121",
         lineHeight: "2",
         fontSize: "1.1rem",
-        textAlign: "justify",
         position: "relative",
         zIndex: 1,
       }}>

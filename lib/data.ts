@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type Lang = "en" | "vi" | "jp";
 
 export const translations = {
@@ -92,11 +91,11 @@ export const translations = {
     cat_uni_proj: "University Projects",
     cat_personal_proj: "Personal Projects",
 
-    sec_gallery: "09. GALLERY",
+    sec_gallery: "10. GALLERY",
     cat_it_event: "IT Events",
     lbl_view_album: "(View Album)",
 
-    sec_contact: "10. CONTACT",
+    sec_contact: "11. CONTACT",
     box_contact_direct: "Direct Contact",
     box_social: "Social Networks",
 
@@ -195,11 +194,11 @@ export const translations = {
     cat_uni_proj: "Dự Án Đại Học",
     cat_personal_proj: "Dự Án Cá Nhân",
 
-    sec_gallery: "09. THƯ VIỆN ẢNH",
+    sec_gallery: "10. THƯ VIỆN ẢNH",
     cat_it_event: "Sự Kiện IT",
     lbl_view_album: "(Xem Album)",
 
-    sec_contact: "10. CONTACT",
+    sec_contact: "11. LIÊN HỆ",
     box_contact_direct: "Liên Hệ Trực Tiếp",
     box_social: "Mạng Xã Hội",
 
@@ -297,11 +296,11 @@ export const translations = {
     cat_uni_proj: "大学プロジェクト",
     cat_personal_proj: "個人プロジェクト",
 
-    sec_gallery: "09. ギャラリー",
+    sec_gallery: "10. ギャラリー",
     cat_it_event: "ITイベント",
     lbl_view_album: "(アルバムを見る)",
 
-    sec_contact: "10. 連絡先",
+    sec_contact: "11. 連絡先",
     box_contact_direct: "直接連絡",
     box_social: "ソーシャルネットワーク",
 
