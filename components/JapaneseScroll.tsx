@@ -119,7 +119,6 @@ export default function JapaneseScroll({ children }: { children: React.ReactNode
         color: "#212121",
         lineHeight: "2",
         fontSize: "1.1rem",
-        textAlign: "justify",
         position: "relative",
         zIndex: 1,
       }}>

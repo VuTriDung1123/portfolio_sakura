@@ -524,7 +524,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                   </h2>
                   {getTxt("about") ? (
                     <div className="glass-box">
-                      <p style={{ whiteSpace: "pre-line", lineHeight: "1.8" }}>
+                      <p style={{ whiteSpace: "pre-line", lineHeight: "1.8", textAlign: "justify" }}>
                         {getTxt("about")}
                       </p>
                     </div>
@@ -908,85 +908,88 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                 style={{ padding: "80px 0", scrollMarginTop: "100px" }}
               >
                 <ScrollReveal>
-                  <h2 className="section-title">
-                    <span>✿ {t.sec_skills} ✿</span>
-                  </h2>
-                  {skillsBoxes && skillsBoxes.length > 0 ? (
-                    <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns:
-                          "repeat(auto-fit, minmax(350px, 1fr))",
-                        gap: "30px",
-                      }}
-                    >
-                      {skillsBoxes.map((box, boxIndex) => (
-                        <ScrollReveal key={box.id} delay={boxIndex * 0.1}>
-                          <div
-                            className="glass-box"
-                            style={{
-                              padding: "30px",
-                              background: "rgba(255,255,255,0.9)",
-                              height: "100%",
-                            }}
-                          >
-                            <h3
-                              style={{
-                                color: "#ff69b4",
-                                borderBottom: "1px dashed #ffc1e3",
-                                paddingBottom: "10px",
-                                marginBottom: "15px",
-                              }}
-                            >
-                              {box.title}
-                            </h3>
+                  <JapaneseScroll>
+                    <h2 className="section-title">
+                      <span>✿ {t.sec_skills} ✿</span>
+                    </h2>
+                    {skillsBoxes && skillsBoxes.length > 0 ? (
+                      <div
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns:
+                            "repeat(auto-fit, minmax(350px, 1fr))",
+                          gap: "30px",
+                        }}
+                      >
+                        {skillsBoxes.map((box, boxIndex) => (
+                          <ScrollReveal key={box.id} delay={boxIndex * 0.1}>
                             <div
+                              className="glass-box"
                               style={{
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "12px",
+                                padding: "30px",
+                                background: "rgba(255,255,255,0.9)",
+                                height: "100%",
                               }}
                             >
-                              {box.items.map((it, i) => (
-                                <div
-                                  key={i}
-                                  style={{
-                                    display: "flex",
-                                    justifyContent: "space-between",
-                                    borderBottom: "1px solid #fff0f5",
-                                    paddingBottom: "8px",
-                                  }}
-                                >
-                                  <span
+                              <h3
+                                style={{
+                                  color: "#8e0000",
+                                  borderBottom: "1px dashed #d4af37",
+                                  paddingBottom: "10px",
+                                  marginBottom: "15px",
+                                  fontWeight: "bold",
+                                }}
+                              >
+                                {box.title}
+                              </h3>
+                              <div
+                                style={{
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  gap: "12px",
+                                }}
+                              >
+                                {box.items.map((it, i) => (
+                                  <div
+                                    key={i}
                                     style={{
-                                      fontWeight: "bold",
-                                      color: "#aaa",
-                                      fontSize: "0.85rem",
-                                      width: "35%",
+                                      display: "flex",
+                                      justifyContent: "space-between",
+                                      borderBottom: "1px solid #fff0f5",
+                                      paddingBottom: "8px",
                                     }}
                                   >
-                                    {it.label}
-                                  </span>
-                                  <span
-                                    style={{
-                                      fontWeight: "bold",
-                                      color: "#5d4037",
-                                      textAlign: "right",
-                                      width: "65%",
-                                    }}
-                                  >
-                                    {it.value}
-                                  </span>
-                                </div>
-                              ))}
+                                    <span
+                                      style={{
+                                        fontWeight: "bold",
+                                        color: "#8d6e63",
+                                        fontSize: "0.85rem",
+                                        width: "35%",
+                                      }}
+                                    >
+                                      {it.label}
+                                    </span>
+                                    <span
+                                      style={{
+                                        fontWeight: "bold",
+                                        color: "#5d4037",
+                                        textAlign: "right",
+                                        width: "65%",
+                                      }}
+                                    >
+                                      {it.value}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        </ScrollReveal>
-                      ))}
-                    </div>
-                  ) : (
-                    <EmptyState lang={currentLang} />
-                  )}
+                          </ScrollReveal>
+                        ))}
+                      </div>
+                    ) : (
+                      <EmptyState lang={currentLang} />
+                    )}
+                  </JapaneseScroll>
                 </ScrollReveal>
               </section>
 
@@ -1106,187 +1109,183 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                     <EmptyState lang={currentLang} />
                   )}
                 </JapaneseScroll>
-</ScrollReveal>
-              </section>
+              </ScrollReveal>
+            </section>
 
-              <section
-                id="projects"
-                style={{ padding: "80px 0", scrollMarginTop: "100px" }}
-              >
-                <ScrollReveal>
+            <section
+              id="projects"
+              style={{ padding: "80px 0", scrollMarginTop: "100px" }}
+            >
+              <ScrollReveal>
+                <JapaneseScroll>
                   <h2 className="section-title">
                     <span>✿ {t.sec_proj} ✿</span>
                   </h2>
-                  <div
-                    className="glass-box"
-                    style={{
-                      marginBottom: "40px",
-                      padding: "15px 25px",
-                      background: "rgba(255,255,255,0.9)",
-                      borderRadius: "50px",
-                      display: "flex",
-                      flexWrap: "wrap",
-                      gap: "20px",
-                      justifyContent: "flex-end",
-                      alignItems: "center",
-                      boxShadow: "0 4px 15px rgba(255, 105, 180, 0.15)",
-                    }}
-                  >
-                    <button
-                      onClick={() =>
-                        setProjSort((prev) =>
-                          prev === "newest" ? "oldest" : "newest",
-                        )
-                      }
+                    <div
                       style={{
-                        whiteSpace: "nowrap",
-                        padding: "8px 16px",
-                        borderRadius: "20px",
-                        background: "white",
-                        border: "2px solid #ffb7b2",
-                        color: "#ff69b4",
-                        fontWeight: "bold",
-                        cursor: "pointer",
+                        marginBottom: "35px",
                         display: "flex",
+                        justifyContent: "center",
                         alignItems: "center",
-                        gap: "5px",
-                        fontSize: "0.85rem",
                       }}
                     >
-                      {projSort === "newest"
-                        ? "⌚ Newest First"
-                        : "⌛ Oldest First"}
-                    </button>
-                  </div>
+                      <button
+                        onClick={() =>
+                          setProjSort((prev) =>
+                            prev === "newest" ? "oldest" : "newest",
+                          )
+                        }
+                        style={{
+                          whiteSpace: "nowrap",
+                          padding: "10px 24px",
+                          borderRadius: "20px",
+                          background: "linear-gradient(135deg, #8e0000, #b71c1c)",
+                          border: "1px solid #d4af37",
+                          color: "#fff3b0",
+                          fontWeight: "bold",
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          fontSize: "0.9rem",
+                          boxShadow: "0 4px 15px rgba(142, 0, 0, 0.25)",
+                          transition: "0.3s",
+                        }}
+                      >
+                        {projSort === "newest"
+                          ? "⌚ Newest First"
+                          : "⌛ Oldest First"}
+                      </button>
+                    </div>
 
-                  {[
-                    {
-                      title: t.cat_uni_proj,
-                      data: dbUniProjects,
-                      id: "uni-projects",
-                    },
-                    {
-                      title: t.cat_personal_proj,
-                      data: dbPersonalProjects,
-                      id: "personal-projects",
-                    },
-                  ].map((cat, idx) => {
-                    const filteredData = filterProjects(cat.data);
-                    return (
-                      <div key={idx} style={{ marginBottom: "60px" }}>
-                        <h3
-                          style={{
-                            fontSize: "1.5rem",
-                            color: "#4a3b32",
-                            marginBottom: "20px",
-                            borderLeft: "5px solid #ff69b4",
-                            paddingLeft: "15px",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          {cat.title}{" "}
-                          <span
+                    {[
+                      {
+                        title: t.cat_uni_proj,
+                        data: dbUniProjects,
+                        id: "uni-projects",
+                      },
+                      {
+                        title: t.cat_personal_proj,
+                        data: dbPersonalProjects,
+                        id: "personal-projects",
+                      },
+                    ].map((cat, idx) => {
+                      const filteredData = filterProjects(cat.data);
+                      return (
+                        <div key={idx} style={{ marginBottom: "50px" }}>
+                          <h3
                             style={{
-                              fontSize: "0.9rem",
-                              color: "#aaa",
-                              fontWeight: "normal",
+                              fontSize: "1.5rem",
+                              color: "#4a3b32",
+                              marginBottom: "20px",
+                              textAlign: "center",
+                              fontWeight: "bold",
                             }}
                           >
-                            ({filteredData.length})
-                          </span>
-                        </h3>
-                        {filteredData.length > 0 ? (
-                          <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel(cat.id, -1)}>&#10094;</button><div className="carousel-container" id={cat.id}>
-                            {filteredData.map((p, i) => (
-                              <ScrollReveal key={p.id} delay={i * 0.1}>
-                                <Link
-                                  href={`/blog/${p.id}`}
-                                  className="glass-box"
-                                  style={{
-                                    padding: 0,
-                                    overflow: "hidden",
-                                    transition: "0.3s",
-                                    height: "100%",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                  }}
-                                >
-                                  <div
-                                    className="img-wrapper"
+                            ❖ {cat.title}{" "}
+                            <span
+                              style={{
+                                fontSize: "0.9rem",
+                                color: "#8d6e63",
+                                fontWeight: "normal",
+                              }}
+                            >
+                              ({filteredData.length})
+                            </span>
+                          </h3>
+                          {filteredData.length > 0 ? (
+                            <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel(cat.id, -1)}>&#10094;</button><div className="carousel-container" id={cat.id}>
+                              {filteredData.map((p, i) => (
+                                <ScrollReveal key={p.id} delay={i * 0.1}>
+                                  <Link
+                                    href={`/blog/${p.id}`}
+                                    className="glass-box"
                                     style={{
-                                      height: "200px",
+                                      padding: 0,
                                       overflow: "hidden",
-                                      position: "relative",
-                                    }}
-                                  >
-                                    <img
-                                      src={getCover(p.images)}
-                                      alt={getTitle(p)}
-                                      loading="lazy"
-                                      style={{
-                                        width: "100%",
-                                        height: "100%",
-                                        objectFit: "cover",
-                                      }}
-                                    />
-                                  </div>
-                                  <div
-                                    style={{
-                                      padding: "20px",
-                                      flex: 1,
+                                      transition: "0.3s",
+                                      height: "100%",
                                       display: "flex",
                                       flexDirection: "column",
-                                      justifyContent: "space-between",
                                     }}
                                   >
-                                    <h3
+                                    <div
+                                      className="img-wrapper"
                                       style={{
-                                        fontWeight: "bold",
-                                        color: "#5d4037",
-                                        marginBottom: "15px",
+                                        height: "200px",
+                                        overflow: "hidden",
+                                        position: "relative",
                                       }}
                                     >
-                                      {getTitle(p)}
-                                    </h3>
+                                      <img
+                                        src={getCover(p.images)}
+                                        alt={getTitle(p)}
+                                        loading="lazy"
+                                        style={{
+                                          width: "100%",
+                                          height: "100%",
+                                          objectFit: "cover",
+                                        }}
+                                      />
+                                    </div>
                                     <div
                                       style={{
+                                        padding: "20px",
+                                        flex: 1,
                                         display: "flex",
+                                        flexDirection: "column",
                                         justifyContent: "space-between",
-                                        alignItems: "center",
                                       }}
                                     >
-                                      <span
+                                      <h3
                                         style={{
-                                          fontSize: "0.75rem",
-                                          color: "#aaa",
-                                        }}
-                                      >
-                                        {new Date(
-                                          p.createdAt,
-                                        ).toLocaleDateString()}
-                                      </span>
-                                      <span
-                                        style={{
-                                          fontSize: "0.8rem",
-                                          color: "#ff69b4",
                                           fontWeight: "bold",
-                                          textTransform: "uppercase",
+                                          color: "#5d4037",
+                                          marginBottom: "15px",
                                         }}
                                       >
-                                        Details →
-                                      </span>
+                                        {getTitle(p)}
+                                      </h3>
+                                      <div
+                                        style={{
+                                          display: "flex",
+                                          justifyContent: "space-between",
+                                          alignItems: "center",
+                                        }}
+                                      >
+                                        <span
+                                          style={{
+                                            fontSize: "0.75rem",
+                                            color: "#aaa",
+                                          }}
+                                        >
+                                          {new Date(
+                                            p.createdAt,
+                                          ).toLocaleDateString()}
+                                        </span>
+                                        <span
+                                          style={{
+                                            fontSize: "0.8rem",
+                                            color: "#8e0000",
+                                            fontWeight: "bold",
+                                            textTransform: "uppercase",
+                                          }}
+                                        >
+                                          Details →
+                                        </span>
+                                      </div>
                                     </div>
-                                  </div>
-                                </Link>
-                              </ScrollReveal>
-                            ))}
-                          </div><button className="nav-btn next-btn" onClick={() => scrollCarousel(cat.id, 1)}>&#10095;</button></div>
-                        ) : (
-                          <EmptyState lang={currentLang} />
-                        )}
-                      </div>
-                    );
-                  })}
+                                  </Link>
+                                </ScrollReveal>
+                              ))}
+                            </div><button className="nav-btn next-btn" onClick={() => scrollCarousel(cat.id, 1)}>&#10095;</button></div>
+                          ) : (
+                            <EmptyState lang={currentLang} />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </JapaneseScroll>
                 </ScrollReveal>
               </section>
 
@@ -1295,20 +1294,8 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                 style={{ padding: "80px 0", scrollMarginTop: "100px" }}
               >
                 <ScrollReveal>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: 40,
-                      flexWrap: "wrap",
-                      gap: "15px",
-                    }}
-                  >
-                    <h2
-                      className="section-title"
-                      style={{ marginBottom: 0, width: "auto" }}
-                    >
+                  <JapaneseScroll>
+                    <h2 className="section-title">
                       <span>
                         ✿ 09.{" "}
                         {currentLang === "vi"
@@ -1319,75 +1306,88 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                         ✿
                       </span>
                     </h2>
-                    <Link
-                      href="/blog"
+                    <div
                       style={{
-                        background: "white",
-                        border: "2px solid #ffb7b2",
-                        padding: "10px 20px",
-                        borderRadius: "30px",
-                        color: "#ff69b4",
-                        fontWeight: "bold",
+                        textAlign: "center",
+                        marginBottom: "35px",
                       }}
                     >
-                      {currentLang === "vi"
-                        ? "Xem tất cả →"
-                        : currentLang === "jp"
-                          ? "すべて見る →"
-                          : "View All →"}
-                    </Link>
-                  </div>
-                  {latestPosts.length > 0 ? (
-                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("blog-posts", -1)}>&#10094;</button><div className="carousel-container" id="blog-posts">
-                      {latestPosts.map((p, i) => (
-                        <ScrollReveal key={p.id} delay={i * 0.1}>
-                          <Link
-                            href={`/blog/${p.id}`}
-                            className="glass-box"
-                            style={{
-                              padding: 0,
-                              overflow: "hidden",
-                              display: "block",
-                            }}
-                          >
-                            <div
-                              className="img-wrapper"
-                              style={{ height: 180, position: "relative" }}
+                      <Link
+                        href="/blog"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "8px",
+                          background: "linear-gradient(135deg, #8e0000, #b71c1c)",
+                          border: "1px solid #d4af37",
+                          padding: "10px 24px",
+                          borderRadius: "20px",
+                          color: "#fff3b0",
+                          fontWeight: "bold",
+                          fontSize: "0.9rem",
+                          boxShadow: "0 4px 15px rgba(142, 0, 0, 0.25)",
+                          transition: "0.3s",
+                        }}
+                      >
+                        {currentLang === "vi"
+                          ? "Xem tất cả bài viết →"
+                          : currentLang === "jp"
+                            ? "すべての記事を見る →"
+                            : "View All Posts →"}
+                      </Link>
+                    </div>
+                    {latestPosts.length > 0 ? (
+                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("blog-posts", -1)}>&#10094;</button><div className="carousel-container" id="blog-posts">
+                        {latestPosts.map((p, i) => (
+                          <ScrollReveal key={p.id} delay={i * 0.1}>
+                            <Link
+                              href={`/blog/${p.id}`}
+                              className="glass-box"
+                              style={{
+                                padding: 0,
+                                overflow: "hidden",
+                                display: "block",
+                              }}
                             >
-                              <img
-                                src={getCover(p.images)}
-                                alt={getTitle(p)}
-                                loading="lazy"
-                                style={{
-                                  width: "100%",
-                                  height: "100%",
-                                  objectFit: "cover",
-                                }}
-                              />
-                            </div>
-                            <div style={{ padding: "20px" }}>
-                              <h3
-                                style={{
-                                  fontWeight: "bold",
-                                  color: "#5d4037",
-                                  marginBottom: "5px",
-                                }}
+                              <div
+                                className="img-wrapper"
+                                style={{ height: 180, position: "relative" }}
                               >
-                                {getTitle(p)}
-                              </h3>
-                              <span
-                                style={{ fontSize: "0.8rem", color: "#aaa" }}
-                              >
-                                {new Date(p.createdAt).toLocaleDateString()}
-                              </span>
-                            </div>
-                          </Link>
-                        </ScrollReveal>
-                      ))}
-                    </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("blog-posts", 1)}>&#10095;</button></div>
-                  ) : (
-                    <EmptyState lang={currentLang} />
-                  )}
+                                <img
+                                  src={getCover(p.images)}
+                                  alt={getTitle(p)}
+                                  loading="lazy"
+                                  style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    objectFit: "cover",
+                                  }}
+                                />
+                              </div>
+                              <div style={{ padding: "20px" }}>
+                                <h3
+                                  style={{
+                                    fontWeight: "bold",
+                                    color: "#5d4037",
+                                    marginBottom: "5px",
+                                  }}
+                                >
+                                  {getTitle(p)}
+                                </h3>
+                                <span
+                                  style={{ fontSize: "0.8rem", color: "#aaa" }}
+                                >
+                                  {new Date(p.createdAt).toLocaleDateString()}
+                                </span>
+                              </div>
+                            </Link>
+                          </ScrollReveal>
+                        ))}
+                      </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("blog-posts", 1)}>&#10095;</button></div>
+                    ) : (
+                      <EmptyState lang={currentLang} />
+                    )}
+                  </JapaneseScroll>
                 </ScrollReveal>
               </section>
 
@@ -1396,127 +1396,132 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                 style={{ padding: "80px 0", scrollMarginTop: "100px" }}
               >
                 <ScrollReveal>
-                  <h2 className="section-title">
-                    <span>
-                      ✿ 10.{" "}
-                      {currentLang === "vi"
-                        ? "THƯ VIỆN ẢNH"
-                        : currentLang === "jp"
-                          ? "ギャラリー"
-                          : "GALLERY"}{" "}
-                      ✿
-                    </span>
-                  </h2>
-                  <h3
-                    style={{
-                      fontSize: "1.2rem",
-                      marginBottom: 20,
-                      color: "#4a3b32",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    ✿ {t.cat_it_event || "IT Events"}
-                  </h3>
-                  {dbItEvents.length > 0 ? (
-                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("it-events", -1)}>&#10094;</button><div className="carousel-container" id="it-events">
-                      {dbItEvents.map((p, i) => (
-                        <ScrollReveal key={p.id} delay={i * 0.1}>
-                          <Link
-                            href={`/blog/${p.id}`}
-                            className="glass-box"
-                            style={{
-                              padding: 0,
-                              overflow: "hidden",
-                              display: "block",
-                            }}
-                          >
-                            <div
-                              className="img-wrapper"
-                              style={{ height: 200, position: "relative" }}
+                  <JapaneseScroll>
+                    <h2 className="section-title">
+                      <span>
+                        ✿ 10.{" "}
+                        {currentLang === "vi"
+                          ? "THƯ VIỆN ẢNH"
+                          : currentLang === "jp"
+                            ? "ギャラリー"
+                            : "GALLERY"}{" "}
+                        ✿
+                      </span>
+                    </h2>
+                    <h3
+                      style={{
+                        fontSize: "1.5rem",
+                        marginBottom: 20,
+                        color: "#4a3b32",
+                        textAlign: "center",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      ❖ {t.cat_it_event || "IT Events"}
+                    </h3>
+                    {dbItEvents.length > 0 ? (
+                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("it-events", -1)}>&#10094;</button><div className="carousel-container" id="it-events">
+                        {dbItEvents.map((p, i) => (
+                          <ScrollReveal key={p.id} delay={i * 0.1}>
+                            <Link
+                              href={`/blog/${p.id}`}
+                              className="glass-box"
+                              style={{
+                                padding: 0,
+                                overflow: "hidden",
+                                display: "block",
+                              }}
                             >
-                              <img
-                                src={getCover(p.images)}
-                                alt={getTitle(p)}
-                                loading="lazy"
-                                style={{
-                                  width: "100%",
-                                  height: "100%",
-                                  objectFit: "cover",
-                                }}
-                              />
-                            </div>
-                            <div style={{ padding: "20px" }}>
-                              <h3
-                                style={{ fontWeight: "bold", color: "#5d4037" }}
+                              <div
+                                className="img-wrapper"
+                                style={{ height: 200, position: "relative" }}
                               >
-                                {getTitle(p)}
-                              </h3>
-                            </div>
-                          </Link>
-                        </ScrollReveal>
-                      ))}
-                    </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("it-events", 1)}>&#10095;</button></div>
-                  ) : (
-                    <EmptyState lang={currentLang} />
-                  )}
+                                <img
+                                  src={getCover(p.images)}
+                                  alt={getTitle(p)}
+                                  loading="lazy"
+                                  style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    objectFit: "cover",
+                                  }}
+                                />
+                              </div>
+                              <div style={{ padding: "20px" }}>
+                                <h3
+                                  style={{ fontWeight: "bold", color: "#5d4037" }}
+                                >
+                                  {getTitle(p)}
+                                </h3>
+                              </div>
+                            </Link>
+                          </ScrollReveal>
+                        ))}
+                      </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("it-events", 1)}>&#10095;</button></div>
+                    ) : (
+                      <EmptyState lang={currentLang} />
+                    )}
 
-                  <h3
-                    style={{
-                      fontSize: "1.2rem",
-                      marginBottom: 20,
-                      color: "#4a3b32",
-                      fontWeight: "bold",
-                    }}
-                  >
-                    ✿{" "}
-                    {currentLang === "vi"
-                      ? "Sự Kiện Khác"
-                      : currentLang === "jp"
-                        ? "その他のイベント"
-                        : "Other Events"}
-                  </h3>
-                  {dbOtherEvents.length > 0 ? (
-                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("other-events", -1)}>&#10094;</button><div className="carousel-container" id="other-events">
-                      {dbOtherEvents.map((p, i) => (
-                        <ScrollReveal key={p.id} delay={i * 0.1}>
-                          <Link
-                            href={`/blog/${p.id}`}
-                            className="glass-box"
-                            style={{
-                              padding: 0,
-                              overflow: "hidden",
-                              display: "block",
-                            }}
-                          >
-                            <div
-                              className="img-wrapper"
-                              style={{ height: 200, position: "relative" }}
+                    <h3
+                      style={{
+                        fontSize: "1.5rem",
+                        marginTop: 40,
+                        marginBottom: 20,
+                        color: "#4a3b32",
+                        textAlign: "center",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      ❖{" "}
+                      {currentLang === "vi"
+                        ? "Sự Kiện Khác"
+                        : currentLang === "jp"
+                          ? "その他のイベント"
+                          : "Other Events"}
+                    </h3>
+                    {dbOtherEvents.length > 0 ? (
+                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("other-events", -1)}>&#10094;</button><div className="carousel-container" id="other-events">
+                        {dbOtherEvents.map((p, i) => (
+                          <ScrollReveal key={p.id} delay={i * 0.1}>
+                            <Link
+                              href={`/blog/${p.id}`}
+                              className="glass-box"
+                              style={{
+                                padding: 0,
+                                overflow: "hidden",
+                                display: "block",
+                              }}
                             >
-                              <img
-                                src={getCover(p.images)}
-                                alt={getTitle(p)}
-                                loading="lazy"
-                                style={{
-                                  width: "100%",
-                                  height: "100%",
-                                  objectFit: "cover",
-                                }}
-                              />
-                            </div>
-                            <div style={{ padding: "20px" }}>
-                              <h3
-                                style={{ fontWeight: "bold", color: "#5d4037" }}
+                              <div
+                                className="img-wrapper"
+                                style={{ height: 200, position: "relative" }}
                               >
-                                {getTitle(p)}
-                              </h3>
-                            </div>
-                          </Link>
-                        </ScrollReveal>
-                      ))}
-                    </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("other-events", 1)}>&#10095;</button></div>
-                  ) : (
-                    <EmptyState lang={currentLang} />
-                  )}
+                                <img
+                                  src={getCover(p.images)}
+                                  alt={getTitle(p)}
+                                  loading="lazy"
+                                  style={{
+                                    width: "100%",
+                                    height: "100%",
+                                    objectFit: "cover",
+                                  }}
+                                />
+                              </div>
+                              <div style={{ padding: "20px" }}>
+                                <h3
+                                  style={{ fontWeight: "bold", color: "#5d4037" }}
+                                >
+                                  {getTitle(p)}
+                                </h3>
+                              </div>
+                            </Link>
+                          </ScrollReveal>
+                        ))}
+                      </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("other-events", 1)}>&#10095;</button></div>
+                    ) : (
+                      <EmptyState lang={currentLang} />
+                    )}
+                  </JapaneseScroll>
                 </ScrollReveal>
               </section>
 

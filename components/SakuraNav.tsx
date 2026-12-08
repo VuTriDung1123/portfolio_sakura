@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Lang } from "@/lib/data";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 const NAMES = {
@@ -29,6 +29,14 @@ interface TopNavProps {
 export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false); // Trạng thái mở menu mobile
+  
+  // Khởi tạo trạng thái mục đang active dựa trên pathname hiện tại
+  const [activeSection, setActiveSection] = useState(() => {
+    if (pathname.includes("/blog")) return "blog";
+    if (pathname.includes("/guestbook")) return "guestbook";
+    if (pathname.includes("/faq")) return "faq";
+    return "home";
+  });
 
   const navItems = [
     "home",
@@ -46,6 +54,37 @@ export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
     "faq",
     "contact",
   ];
+
+  // Theo dõi vị trí cuộn trang để active đúng menu
+  useEffect(() => {
+    // Nếu không ở trang chủ, dựa vào pathname
+    if (pathname !== "/") {
+      if (pathname.includes("/blog")) setActiveSection("blog");
+      else if (pathname.includes("/guestbook")) setActiveSection("guestbook");
+      else if (pathname.includes("/faq")) setActiveSection("faq");
+      return;
+    }
+
+    // Nếu ở trang chủ, dùng Intersection Observer để theo dõi các thẻ section
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: "-20% 0px -70% 0px" } // Kích hoạt khi section cuộn đến gần giữa màn hình
+    );
+
+    const sections = navItems.filter(item => !["blog", "faq", "guestbook"].includes(item));
+    sections.forEach((id) => {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
 
   const row1 = navItems.slice(0, 7);
   const row2 = navItems.slice(7, 14);
@@ -65,14 +104,14 @@ export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
     else if (item === "faq") href = "/faq";
     else href = pathname === "/" ? `#${item}` : `/#${item}`;
 
-    const isActive =
-      pathname === href || (item === "faq" && pathname === "/faq");
+    // Kiểm tra active dựa trên state activeSection thay vì href
+    const isActive = activeSection === item;
 
     return (
       <Link
         href={href}
         className="nav-link"
-        style={isActive ? { color: "#ff69b4", fontWeight: "bold" } : {}}
+        style={isActive ? { color: "#a70000", fontWeight: "bold" } : {}}
         onClick={() => setIsMobileMenuOpen(false)} // Đóng menu khi click vào link
       >
         {label}
@@ -81,11 +120,11 @@ export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
             className="nav-active-line"
             style={{
               position: "absolute",
-              bottom: 0,
-              left: "10%",
-              width: "80%",
-              height: "2px",
-              background: "#ff69b4",
+              bottom: "-4px",
+              left: "5%",
+              width: "90%",
+              height: "3px",
+              background: "linear-gradient(to right, transparent, #a70000, transparent)",
               borderRadius: "2px",
             }}
           ></div>
@@ -134,7 +173,7 @@ export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
                     : "'Noto Serif', serif",
               fontSize: "1.1rem",
               fontWeight: "bold",
-              color: "#5d4037",
+              color: "#8e0000", /* Deep Lacquer Red */
               lineHeight: "1.2",
               whiteSpace: "nowrap",
             }}
@@ -145,7 +184,7 @@ export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
             className="logo-tag"
             style={{
               fontSize: "0.75rem",
-              color: "#ff69b4",
+              color: "#d4af37", /* Japanese Gold */
               fontWeight: "bold",
               marginTop: "2px",
             }}
@@ -165,7 +204,7 @@ export default function SakuraNav({ t, currentLang, resumeUrl }: TopNavProps) {
         <div
           className="nav-row"
           style={{
-            borderTop: "1px dashed rgba(255, 105, 180, 0.3)",
+            borderTop: "1px solid rgba(212, 175, 55, 0.4)", /* Subtle Gold Divider */
             paddingTop: "5px",
           }}
         >

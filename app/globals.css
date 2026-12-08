@@ -71,14 +71,18 @@ ul {
   left: 0;
   width: 100%;
   padding: 10px 30px;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(12px);
+  /* Japanese Washi paper background */
+  background-color: #fdfbf7;
+  background-image: radial-gradient(#e0d6c8 1px, transparent 1px);
+  background-size: 20px 20px;
   z-index: 1000;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  box-shadow: 0 4px 15px rgba(255, 105, 180, 0.15);
+  /* Japanese architecture / lacquer roof edge */
+  border-bottom: 4px solid #8e0000;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 -1px 0 #d4af37, inset 0 -2px 0 rgba(0,0,0,0.5);
   transition: all 0.3s ease;
 }
 
@@ -139,7 +143,7 @@ ul {
 
 .nav-logo-text span {
   font-size: 0.7rem;
-  color: #d81b60;
+  color: #8e0000;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -160,10 +164,11 @@ ul {
 }
 
 .nav-link {
-  color: #5d4037;
-  font-weight: bold;
-  font-size: 0.85rem;
-  padding: 2px 8px;
+  color: #2c1f18; /* Dark Japanese ink color */
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-family: 'Noto Serif', 'Times New Roman', serif;
+  padding: 4px 10px;
   background: transparent;
   transition: all 0.3s;
   white-space: nowrap;
@@ -171,7 +176,8 @@ ul {
 }
 
 .nav-link:hover {
-  color: #d81b60;
+  color: #a70000; /* Deep red on hover */
+  text-shadow: 0px 0px 8px rgba(167,0,0,0.2);
 }
 
 .nav-right {
@@ -215,21 +221,25 @@ ul {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  background: linear-gradient(135deg, #ff69b4, #ff8da1);
-  color: white;
+  background: linear-gradient(135deg, #8e0000, #b71c1c); /* Lacquer Red */
+  border: 1px solid #d4af37; /* Gold border */
+  color: #fff3b0; /* Gold text */
   padding: 0 20px;
-  border-radius: 25px;
+  border-radius: 4px; /* Less rounded for traditional feel */
+  font-family: 'Noto Serif', 'Times New Roman', serif;
   font-weight: bold;
   font-size: 0.85rem;
   white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(255, 105, 180, 0.4);
+  box-shadow: 0 4px 10px rgba(142, 0, 0, 0.4), inset 0 0 5px rgba(212, 175, 55, 0.5);
   transition: all 0.3s ease;
   height: 38px;
 }
 
 .btn-cv:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 15px rgba(255, 105, 180, 0.6);
+  background: linear-gradient(135deg, #a70000, #e53935);
+  color: #ffffff;
+  box-shadow: 0 6px 15px rgba(167, 0, 0, 0.6), inset 0 0 8px rgba(212, 175, 55, 0.8);
 }
 
 /* =========================================
@@ -1138,11 +1148,29 @@ button:disabled,
 .carousel-container::-webkit-scrollbar { display: none; }
 .carousel-container > * { scroll-snap-align: start; flex-shrink: 0; min-width: 300px !important; width: 300px !important; }
 .nav-btn { 
-    background: white; color: #ff69b4; border: 2px solid #ffb7b2; border-radius: 50%;
-    font-size: 20px; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; 
-    box-shadow: 0 4px 10px rgba(255, 105, 180, 0.2); z-index: 2; flex-shrink: 0;
+    background: #fdfbf7; 
+    color: #8e0000; 
+    border: 2px solid #d4af37; 
+    border-radius: 50%;
+    font-size: 20px; 
+    width: 45px; 
+    height: 45px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    cursor: pointer; 
+    transition: 0.3s; 
+    box-shadow: 0 4px 10px rgba(142, 0, 0, 0.2); 
+    z-index: 2; 
+    flex-shrink: 0;
 }
-.nav-btn:hover { background: #ff69b4; color: white; transform: scale(1.1); }
+.nav-btn:hover { 
+    background: #8e0000; 
+    color: #fff3b0; 
+    border-color: #ffca28;
+    transform: scale(1.1); 
+    box-shadow: 0 6px 15px rgba(142, 0, 0, 0.4);
+}
 .prev-btn { margin-right: -15px; }
 .next-btn { margin-left: -15px; }
 /* =========================================
