@@ -1,20 +1,18 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { getSectionContent, getAllPosts } from "@/lib/actions";
-
-const apiKey = process.env.GEMINI_API_KEY || "";
-const genAI = new GoogleGenerativeAI(apiKey);
+import prisma from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
-    console.log("==== CHECK API KEY ====", process.env.GEMINI_API_KEY);
+    const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
     if (!apiKey) {
-      console.error("LỖI: Chưa tìm thấy GEMINI_API_KEY trong file .env");
+      console.error("[CHAT] Missing GEMINI_API_KEY environment variable.");
       return NextResponse.json(
         { reply: "Lỗi hệ thống: Chưa cấu hình API Key. 🍃" },
         { status: 500 },
       );
     }
+    const genAI = new GoogleGenerativeAI(apiKey);
 
     const { messages, language, theme } = await req.json();
     const lastMessage = messages[messages.length - 1].content;
@@ -26,23 +24,27 @@ export async function POST(req: Request) {
     };
     const targetLang = langMap[language] || "English";
 
-    const [
-      heroData,
-      aboutData,
-      skillsData,
-      expData,
-      faqData,
-      aiConfigData,
-      projects,
-    ] = await Promise.all([
-      getSectionContent("hero"),
-      getSectionContent("about"),
-      getSectionContent("skills"),
-      getSectionContent("experience"),
-      getSectionContent("faq_data"),
-      getSectionContent("ai_config"),
-      getAllPosts(),
+    const [sections, projects] = await Promise.all([
+      prisma.pageSection.findMany({
+        where: {
+          sectionKey: {
+            in: ["hero", "about", "skills", "experience", "faq_data", "ai_config"],
+          },
+        },
+      }),
+      prisma.post.findMany({
+        select: { id: true, titleEn: true, titleVi: true, titleJp: true, tag: true },
+        orderBy: { createdAt: "desc" },
+      }),
     ]);
+
+    const sectionMap = new Map(sections.map((s) => [s.sectionKey, s]));
+    const heroData = sectionMap.get("hero") ?? null;
+    const aboutData = sectionMap.get("about") ?? null;
+    const skillsData = sectionMap.get("skills") ?? null;
+    const expData = sectionMap.get("experience") ?? null;
+    const faqData = sectionMap.get("faq_data") ?? null;
+    const aiConfigData = sectionMap.get("ai_config") ?? null;
 
     const parse = (str: string) => {
       try {

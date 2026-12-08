@@ -2,12 +2,15 @@
 
 import prisma from "./prisma";
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import type { PageSection } from "@prisma/client";
+import { getAdminSession, requireAdminSession } from "@/lib/auth";
+import {
+  ALLOWED_PUBLIC_SECTION_KEYS,
+  PRIVATE_SECTION_KEYS,
+} from "@/lib/security";
 
 async function verifyAuth() {
-  const session = await getServerSession(authOptions);
-  if (!session) throw new Error("Unauthorized! You are not the admin 🌸");
+  await requireAdminSession();
 }
 
 // --- 1. ADMIN AUTH (Legacy - Kept for fallback, but NextAuth handles actual login) ---
@@ -101,8 +104,18 @@ export async function getPostById(id: string) {
 
 // --- 3. SECTION CONTENT MANAGER ---
 export async function getSectionContent(key: string) {
+  if (typeof key !== "string" || !key.trim()) return null;
+  const cleanKey = key.trim();
+
+  if (PRIVATE_SECTION_KEYS.has(cleanKey)) {
+    const session = await getAdminSession();
+    if (!session) return null;
+  } else if (!ALLOWED_PUBLIC_SECTION_KEYS.has(cleanKey)) {
+    return null;
+  }
+
   try {
-    return await prisma.pageSection.findUnique({ where: { sectionKey: key } });
+    return await prisma.pageSection.findUnique({ where: { sectionKey: cleanKey } });
   } catch (error) {
     console.error(error);
     return null;
@@ -216,13 +229,20 @@ export async function getHomePageData() {
   try {
     const [allPosts, pageSections] = await Promise.all([
       prisma.post.findMany({ orderBy: { createdAt: "desc" } }),
-      prisma.pageSection.findMany()
+      prisma.pageSection.findMany({
+        where: {
+          sectionKey: { in: Array.from(ALLOWED_PUBLIC_SECTION_KEYS) },
+        },
+      }),
     ]);
-    
-    const dynamicSections = pageSections.reduce((acc, section) => {
-      acc[section.sectionKey] = section;
-      return acc;
-    }, {} as Record<string, any>);
+
+    const dynamicSections = pageSections.reduce(
+      (acc, section) => {
+        acc[section.sectionKey] = section;
+        return acc;
+      },
+      {} as Record<string, PageSection>,
+    );
 
     return {
       dbUniProjects: allPosts.filter(p => p.tag === "uni_projects"),
