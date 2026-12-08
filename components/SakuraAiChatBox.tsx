@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Lang } from "@/lib/data";
-import { addChatLog } from "@/lib/actions";
 
 const GREETINGS = {
   vi: "Chào bạn! 🌸 Mình là trợ lý ảo của Dũng. Bạn cần giúp gì không?",
@@ -55,11 +54,14 @@ export default function SakuraAiChatBox({
           theme: "sakura",
         }),
       });
-      const data = await res.json();
-      setMessages((prev) => [...prev, { role: "ai", content: data.reply }]);
-      
-      // Log chat to DB
-      addChatLog("sakura", userMsg, data.reply);
+      const data = (await res.json().catch(() => ({}))) as { reply?: string };
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "ai",
+          content: data.reply || "Hệ thống AI không phản hồi. Vui lòng thử lại 🍃",
+        },
+      ]);
     } catch {
       setMessages((prev) => [
         ...prev,

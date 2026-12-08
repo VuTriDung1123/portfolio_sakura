@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import SakuraFalling from "@/components/SakuraFalling"; 
-import { checkAdmin, createPost, deletePost, getAllPosts, updatePost, getSectionContent, saveSectionContent, getAnalyticsData } from "@/lib/actions";
+import { createPost, deletePost, getAllPosts, updatePost, getSectionContent, saveSectionContent, getAnalyticsData } from "@/lib/actions";
 import dynamic from 'next/dynamic';
 import { useSession, signIn, signOut } from "next-auth/react";
 import '@uiw/react-md-editor/markdown-editor.css';
@@ -190,7 +190,8 @@ export default function AdminPage() {
   const [aiConfig, setAiConfig] = useState<AiConfigData>(DEFAULT_AI_CONFIG);
 
   // ANALYTICS STATES
-  const [visits, setVisits] = useState<Visit[]>([]);
+  const [totalVisits, setTotalVisits] = useState(0);
+  const [langCount, setLangCount] = useState<Record<string, number>>({ vi: 0, en: 0, jp: 0 });
   const [chatLogs, setChatLogs] = useState<ChatLog[]>([]);
 
   const isBoxSection = ['profile', 'contact', 'skills'].includes(sectionKey);
@@ -206,13 +207,16 @@ export default function AdminPage() {
 
   // LOAD ANALYTICS
   useEffect(() => {
-    if (activeTab === 'analytics') {
-      getAnalyticsData().then(data => {
-        setVisits(data.visits as unknown as Visit[]);
-        setChatLogs(data.chatLogs as unknown as ChatLog[]);
-      });
+    if (isAuth && activeTab === 'analytics') {
+      getAnalyticsData()
+        .then(data => {
+          setTotalVisits(data.totalVisits);
+          setLangCount(data.langCounts);
+          setChatLogs(data.chatLogs as unknown as ChatLog[]);
+        })
+        .catch(err => console.error("Failed to load analytics:", err));
     }
-  }, [activeTab]);
+  }, [activeTab, isAuth]);
 
   // LOAD SECTIONS
   useEffect(() => {
@@ -346,12 +350,7 @@ export default function AdminPage() {
     if (res.success) { setMsg("Saved! 🌸"); setTimeout(() => setMsg(""), 3000); } else setMsg("Failed!");
   }
 
-  // --- COMPUTE ANALYTICS STATS ---
-  const totalVisits = visits.length;
-  const langCount = visits.reduce((acc, v) => {
-      acc[v.lang] = (acc[v.lang] || 0) + 1;
-      return acc;
-  }, {} as Record<string, number>);
+  // Analytics totals come directly from DB count()/groupBy()
 
   if (status === "loading") return <div style={{display:'flex', height:'100vh', justifyContent:'center', alignItems:'center', background:'#fff9fb'}}><h2 style={{color: '#ff69b4'}}>Checking credentials... 🌸</h2></div>;
 

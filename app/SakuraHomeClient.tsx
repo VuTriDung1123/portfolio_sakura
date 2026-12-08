@@ -167,9 +167,10 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
       setCurrentLang(savedLang);
     }
     
-    // Tracking
-    const userAgent = window.navigator.userAgent;
-    trackVisit(savedLang || "en", userAgent);
+    // Tracking (user-agent read server-side from headers)
+    const validSavedLang: Lang =
+      savedLang && ["en", "vi", "jp"].includes(savedLang) ? savedLang : "en";
+    trackVisit(validSavedLang);
 
     setLoadingQuotes({
       en: LOADING_POEMS.en[Math.floor(Math.random() * LOADING_POEMS.en.length)],
