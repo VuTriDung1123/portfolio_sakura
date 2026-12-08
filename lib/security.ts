@@ -117,7 +117,7 @@ export function stripCrlf(value: string): string {
  * Strictly validates that input is a single, plain email address (no commas,
  * semicolons, comments, angle brackets, display names, or CRLF).
  */
-export function isSingleValidEmail(value: unknown): value is string {
+export function isSingleValidEmail(value: unknown): boolean {
   if (typeof value !== "string") return false;
   const trimmed = value.trim();
   if (trimmed.length < 5 || trimmed.length > 254) return false;

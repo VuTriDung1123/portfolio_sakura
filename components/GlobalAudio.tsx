@@ -8,76 +8,73 @@ export default function GlobalAudio() {
   const pathname = usePathname();
 
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const hasInteractedRef = useRef(false);
 
-  // Kiểm tra xem có đang ở trang admin không
-  const isAdmin = pathname.startsWith("/admin");
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
 
-  // 1. CỐ GẮNG PHÁT NHẠC NGAY LẬP TỨC (Dành cho trình duyệt đã nới lỏng chính sách)
+  // Unlock background audio ONLY on valid browser user-activation gestures
+  // (mousemove and scroll do not grant autoplay permission and previously broke click unlock)
   useEffect(() => {
-    if (isAdmin || hasInteracted) return;
+    if (isAdmin || hasInteractedRef.current) return;
 
-    const audio = audioRef.current;
-    if (audio) {
-      audio
-        .play()
-        .then(() => {
-          setIsPlaying(true);
-          setHasInteracted(true);
-        })
-        .catch((err) => {
-          console.log(
-            "Trình duyệt chặn Autoplay thuần. Đang đợi người dùng nhúc nhích chuột...",
-          );
-        });
-    }
-  }, [isAdmin, hasInteracted]);
+    const events: (keyof DocumentEventMap)[] = [
+      "click",
+      "touchstart",
+      "keydown",
+    ];
 
-  // 2. LƯỚI BẮT SỰ KIỆN SIÊU NHẠY: Bật nhạc ngay cả khi chỉ lướt chuột qua lúc đang Loading
-  useEffect(() => {
-    const handleInteraction = () => {
-      if (!hasInteracted && !pathname.startsWith("/admin")) {
-        setHasInteracted(true);
-        setIsPlaying(true);
-        if (audioRef.current) {
-          audioRef.current.play().catch(() => setIsPlaying(false));
-        }
-      }
-    };
-
-    // Khai báo mọi cử chỉ có thể xảy ra trên PC và Mobile
-    const events = ["click", "scroll", "mousemove", "touchstart", "keydown"];
-
-    // Gắn sự kiện vào toàn trang web
-    events.forEach((event) => {
-      document.addEventListener(event, handleInteraction, { once: true });
-    });
-
-    return () => {
-      // Dọn dẹp để không bị rò rỉ bộ nhớ
+    const cleanup = () => {
       events.forEach((event) => {
         document.removeEventListener(event, handleInteraction);
       });
     };
-  }, [hasInteracted, pathname]);
 
-  // 3. Xử lý bật/tắt nhạc khi chuyển qua lại giữa các trang (VD: Từ Home -> Admin)
+    const handleInteraction = () => {
+      if (hasInteractedRef.current) {
+        cleanup();
+        return;
+      }
+      const audio = audioRef.current;
+      if (!audio) return;
+
+      audio
+        .play()
+        .then(() => {
+          hasInteractedRef.current = true;
+          setIsPlaying(true);
+          cleanup();
+        })
+        .catch(() => {
+          // Keep listeners active until a valid user activation succeeds
+          setIsPlaying(false);
+        });
+    };
+
+    events.forEach((event) => {
+      document.addEventListener(event, handleInteraction, { passive: true });
+    });
+
+    return cleanup;
+  }, [isAdmin]);
+
+  // Pause automatically on /admin routes and resume if user had it playing
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isAdmin) {
-      audio.pause(); // Vào admin thì tắt nhạc
-    } else if (isPlaying && hasInteracted) {
+      audio.pause();
+    } else if (isPlaying && hasInteractedRef.current) {
       audio.play().catch(() => setIsPlaying(false));
     }
-  }, [pathname, isAdmin, isPlaying, hasInteracted]);
+  }, [pathname, isAdmin, isPlaying]);
 
-  // 4. Hàm cho nút bật/tắt thủ công ở góc
   const togglePlay = (e: React.MouseEvent) => {
     e.stopPropagation();
     const audio = audioRef.current;
     if (!audio) return;
+
+    hasInteractedRef.current = true;
 
     if (isPlaying) {
       audio.pause();
@@ -94,18 +91,13 @@ export default function GlobalAudio() {
 
   return (
     <>
-      {/* autoPlay được set sẵn, preload = "auto" để tải nhạc về máy ngay từ giây đầu tiên */}
-      <audio
-        ref={audioRef}
-        src="/music_japan.mp3"
-        loop
-        preload="auto"
-        autoPlay
-      />
+      <audio ref={audioRef} src="/music_japan.mp3" loop preload="none" />
 
       <button
+        type="button"
         className="global-audio-btn"
         onClick={togglePlay}
+        aria-label={isPlaying ? "Tắt nhạc nền" : "Bật nhạc nền"}
         style={{
           position: "fixed",
           bottom: "30px",

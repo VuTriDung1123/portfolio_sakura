@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -11,6 +11,14 @@ import JapaneseScroll from "@/components/JapaneseScroll";
 import SakuraNav from "@/components/SakuraNav";
 import { translations, Lang } from "@/lib/data";
 import { trackVisit } from "@/lib/actions";
+import { formatDateStable } from "@/lib/format";
+import {
+  isNextImageOptimizableSrc,
+  isSingleValidEmail,
+  isValidLang,
+  sanitizeExternalUrl,
+  sanitizeImageUrl,
+} from "@/lib/security";
 import SakuraAiChatBox from "@/components/SakuraAiChatBox";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
@@ -73,9 +81,22 @@ type Post = {
   titleJp: string;
   images: string;
   createdAt: Date | string;
-  tag?: string;
+  tag?: string | null;
 };
 type SectionData = { contentEn: string; contentVi: string; contentJp: string };
+type GlobalConfig = { resumeUrl?: string; isOpenForWork?: boolean } | null;
+export type HomePageData = {
+  dbUniProjects: Post[];
+  dbPersonalProjects: Post[];
+  dbItEvents: Post[];
+  dbOtherEvents: Post[];
+  dbLangCerts: Post[];
+  dbTechCerts: Post[];
+  dbOtherCerts: Post[];
+  dbAchievements: Post[];
+  latestPosts: Post[];
+  dynamicSections: Record<string, SectionData>;
+} | null;
 type SectionBox = {
   id: string;
   title: string;
@@ -125,69 +146,93 @@ const EmptyState = ({ message, lang }: { message?: string; lang?: Lang }) => (
   </div>
 );
 
-export default function SakuraHomeClient({ initialData }: { initialData: any }) {
+export default function SakuraHomeClient({
+  initialData,
+}: {
+  initialData: HomePageData;
+}) {
   const [currentLang, setCurrentLang] = useState<Lang>("en");
   const [isLoading, setIsLoading] = useState(true);
+  const [showIntroOverlay, setShowIntroOverlay] = useState(true);
 
-  // FIX 1: Cung cấp giá trị mặc định cho bài thơ ngay từ đầu để không bị lỗi SVG text rỗng
   const [loadingQuotes, setLoadingQuotes] = useState({
     en: LOADING_POEMS.en[0],
     vi: LOADING_POEMS.vi[0],
     jp: LOADING_POEMS.jp[0],
   });
 
-  const [dbUniProjects, setDbUniProjects] = useState<Post[]>(initialData?.dbUniProjects || []);
-  const [dbPersonalProjects, setDbPersonalProjects] = useState<Post[]>(initialData?.dbPersonalProjects || []);
-  const [dbItEvents, setDbItEvents] = useState<Post[]>(initialData?.dbItEvents || []);
-  const [dbOtherEvents, setDbOtherEvents] = useState<Post[]>(initialData?.dbOtherEvents || []);
-  const [dbLangCerts, setDbLangCerts] = useState<Post[]>(initialData?.dbLangCerts || []);
-  const [dbTechCerts, setDbTechCerts] = useState<Post[]>(initialData?.dbTechCerts || []);
-  const [dbOtherCerts, setDbOtherCerts] = useState<Post[]>(initialData?.dbOtherCerts || []);
-  const [latestPosts, setLatestPosts] = useState<Post[]>(initialData?.latestPosts || []);
-  const [dbAchievements, setDbAchievements] = useState<Post[]>(initialData?.dbAchievements || []);
-  const [dynamicSections, setDynamicSections] = useState<
-    Record<string, SectionData>
-  >(initialData?.dynamicSections || {});
-  
-  let initialGlobalConfig = null;
-  if (initialData?.dynamicSections?.global_config) {
+  // Derive directly from initialData so router.refresh() always updates UI cleanly
+  const dbUniProjects = initialData?.dbUniProjects ?? [];
+  const dbPersonalProjects = initialData?.dbPersonalProjects ?? [];
+  const dbItEvents = initialData?.dbItEvents ?? [];
+  const dbOtherEvents = initialData?.dbOtherEvents ?? [];
+  const dbLangCerts = initialData?.dbLangCerts ?? [];
+  const dbTechCerts = initialData?.dbTechCerts ?? [];
+  const dbOtherCerts = initialData?.dbOtherCerts ?? [];
+  const latestPosts = initialData?.latestPosts ?? [];
+  const dbAchievements = initialData?.dbAchievements ?? [];
+  const dynamicSections = useMemo(
+    () => initialData?.dynamicSections ?? {},
+    [initialData],
+  );
+
+  const globalConfig = useMemo<GlobalConfig>(() => {
+    const raw = dynamicSections.global_config?.contentEn;
+    if (!raw) return null;
     try {
-      initialGlobalConfig = JSON.parse(initialData.dynamicSections.global_config.contentEn);
-    } catch {}
-  }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [globalConfig, setGlobalConfig] = useState<any>(initialGlobalConfig);
+      return JSON.parse(raw) as GlobalConfig;
+    } catch {
+      return null;
+    }
+  }, [dynamicSections]);
 
   const [projSort, setProjSort] = useState<"newest" | "oldest">("newest");
   const t = translations[currentLang];
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("sakura_lang") as Lang;
-    if (savedLang && ["en", "vi", "jp"].includes(savedLang)) {
-      setCurrentLang(savedLang);
-    }
-    
-    // Tracking (user-agent read server-side from headers)
-    const validSavedLang: Lang =
-      savedLang && ["en", "vi", "jp"].includes(savedLang) ? savedLang : "en";
-    trackVisit(validSavedLang);
+    const rawSavedLang = localStorage.getItem("sakura_lang");
+    const validSavedLang: Lang = isValidLang(rawSavedLang) ? rawSavedLang : "en";
 
-    setLoadingQuotes({
-      en: LOADING_POEMS.en[Math.floor(Math.random() * LOADING_POEMS.en.length)],
-      vi: LOADING_POEMS.vi[Math.floor(Math.random() * LOADING_POEMS.vi.length)],
-      jp: LOADING_POEMS.jp[Math.floor(Math.random() * LOADING_POEMS.jp.length)],
-    });
+    // Dedupe visit tracking per browser session
+    if (!sessionStorage.getItem("sakura_visit_tracked")) {
+      sessionStorage.setItem("sakura_visit_tracked", "true");
+      trackVisit(validSavedLang);
+    }
+
+    const initTimer = setTimeout(() => {
+      if (validSavedLang !== "en") {
+        setCurrentLang(validSavedLang);
+      }
+      setLoadingQuotes({
+        en: LOADING_POEMS.en[Math.floor(Math.random() * LOADING_POEMS.en.length)],
+        vi: LOADING_POEMS.vi[Math.floor(Math.random() * LOADING_POEMS.vi.length)],
+        jp: LOADING_POEMS.jp[Math.floor(Math.random() * LOADING_POEMS.jp.length)],
+      });
+    }, 0);
+
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+    let unmountTimer: ReturnType<typeof setTimeout> | undefined;
 
     const hasVisited = sessionStorage.getItem("sakura_intro_played");
     if (hasVisited) {
-      setIsLoading(false);
+      hideTimer = setTimeout(() => {
+        setIsLoading(false);
+        setShowIntroOverlay(false);
+      }, 0);
     } else {
-      setTimeout(() => {
+      hideTimer = setTimeout(() => {
         setIsLoading(false);
         sessionStorage.setItem("sakura_intro_played", "true");
+        // Unmount hidden video overlay after 1s opacity transition to save CPU/GPU
+        unmountTimer = setTimeout(() => setShowIntroOverlay(false), 1100);
       }, 2000);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    return () => {
+      clearTimeout(initTimer);
+      if (hideTimer) clearTimeout(hideTimer);
+      if (unmountTimer) clearTimeout(unmountTimer);
+    };
   }, []);
 
   const handleSetLanguage = (lang: Lang) => {
@@ -238,44 +283,91 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
     );
   })();
 
-  let typewriterWords = ["Developer", "Student"];
-  try {
-    if (hero.typewriter) typewriterWords = JSON.parse(hero.typewriter);
-  } catch {}
+  const typewriterWords = useMemo(() => {
+    const fallback = ["Developer", "Student"];
+    if (!hero.typewriter) return fallback;
+    try {
+      const parsed: unknown = JSON.parse(hero.typewriter);
+      if (Array.isArray(parsed)) {
+        const clean = parsed.filter(
+          (w): w is string => typeof w === "string" && w.trim().length > 0,
+        );
+        return clean.length > 0 ? clean : fallback;
+      }
+      return fallback;
+    } catch {
+      return fallback;
+    }
+  }, [hero.typewriter]);
 
-  const currentMainName = MY_NAMES[currentLang];
-  const subNames = [
-    { lang: "vi", label: "VN", val: MY_NAMES.vi },
-    { lang: "en", label: "GB", val: MY_NAMES.en },
-    { lang: "jp", label: "JP", val: MY_NAMES.jp },
-  ].filter((n) => n.val !== currentMainName);
+  const currentMainName = hero.fullName?.trim() || MY_NAMES[currentLang];
+  const subNames = (() => {
+    const dbNicks = [hero.nickName1?.trim(), hero.nickName2?.trim()].filter(
+      (v): v is string => Boolean(v && v !== currentMainName),
+    );
+    if (dbNicks.length > 0) {
+      return dbNicks.map((val, idx) => ({
+        label: idx === 0 ? "AKA" : "JP",
+        val,
+      }));
+    }
+    return [
+      { label: "VN", val: MY_NAMES.vi },
+      { label: "GB", val: MY_NAMES.en },
+      { label: "JP", val: MY_NAMES.jp },
+    ].filter((n) => n.val !== currentMainName);
+  })();
+
+  const safeAvatarSrc =
+    sanitizeImageUrl(hero.avatarUrl) || "/pictures/VuTriDung.jpg";
+  const canOptimizeAvatar = isNextImageOptimizableSrc(safeAvatarSrc);
 
   const getCover = (json: string) => {
+    const fallback = "https://placehold.co/600x400/ffc0cb/ffffff?text=Sakura";
     try {
-      const arr = JSON.parse(json);
-      return arr.length > 0 && arr[0]
-        ? arr[0]
-        : "https://placehold.co/600x400/ffc0cb/ffffff?text=Sakura";
+      const arr: unknown = JSON.parse(json);
+      if (Array.isArray(arr) && arr.length > 0) {
+        return sanitizeImageUrl(arr[0]) || fallback;
+      }
+      return fallback;
     } catch {
-      return "https://placehold.co/600x400/ffc0cb/ffffff?text=Sakura";
+      return fallback;
     }
   };
 
-  // FIX 3: Luôn có tên thay thế nếu tên ngôn ngữ hiện tại đang bị trống
   const getTitle = (p: Post) => {
-    const t =
+    const title =
       currentLang === "vi"
         ? p.titleVi
         : currentLang === "jp"
           ? p.titleJp
           : p.titleEn;
-    return t || p.titleVi || "Untitled 🌸";
+    return title || p.titleVi || p.titleEn || "Untitled 🌸";
   };
 
-  const profileBoxes = getJson<SectionBox[]>("profile");
-  const contactBoxes = getJson<SectionBox[]>("contact");
-  const experienceData = getJson<ExpGroup[]>("experience");
-  const skillsBoxes = getJson<SectionBox[]>("skills");
+  const rawProfileBoxes = getJson<unknown>("profile");
+  const profileBoxes = Array.isArray(rawProfileBoxes)
+    ? (rawProfileBoxes as SectionBox[])
+    : null;
+  const rawContactBoxes = getJson<unknown>("contact");
+  const contactBoxes = Array.isArray(rawContactBoxes)
+    ? (rawContactBoxes as SectionBox[])
+    : null;
+  const rawExperienceData = getJson<unknown>("experience");
+  const experienceData = Array.isArray(rawExperienceData)
+    ? (rawExperienceData as ExpGroup[])
+    : null;
+  const rawSkillsBoxes = getJson<unknown>("skills");
+  const skillsBoxes = Array.isArray(rawSkillsBoxes)
+    ? (rawSkillsBoxes as SectionBox[])
+    : null;
+
+  const emptyCertMessage =
+    currentLang === "vi"
+      ? "Chưa có chứng chỉ 🍃"
+      : currentLang === "jp"
+        ? "証明書はまだありません 🍃"
+        : "No certificates yet 🍃";
 
   const getFontFamily = (lang: string) => {
     if (lang === "vi") return "var(--font-noto-serif)";
@@ -309,8 +401,10 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
           currentLang={currentLang}
           setCurrentLang={handleSetLanguage}
           resumeUrl={globalConfig?.resumeUrl}
+          brandName={currentMainName}
         />
 
+        {showIntroOverlay && (
         <div
           style={{
             position: "fixed",
@@ -392,6 +486,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
               />
             </div>
           </div>
+        )}
         
           <div style={{
                opacity: isLoading ? 0 : 1, 
@@ -478,17 +573,27 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
 
               <div className="hero-image-container">
                 <div className="blob-bg"></div>
-                <Image
-                  src={hero.avatarUrl || "/pictures/VuTriDung.jpg"}
-                  alt="Real Face"
-                  className="avatar-real"
-                  width={450}
-                  height={450}
-                  sizes="(max-width: 900px) 200px, 450px"
-                  quality={75}
-                  priority
-                  fetchPriority="high"
-                />
+                {canOptimizeAvatar ? (
+                  <Image
+                    src={safeAvatarSrc}
+                    alt={currentMainName}
+                    className="avatar-real"
+                    width={450}
+                    height={450}
+                    sizes="(max-width: 900px) 200px, 450px"
+                    quality={75}
+                    priority
+                    fetchPriority="high"
+                  />
+                ) : (
+                  <img
+                    src={safeAvatarSrc}
+                    alt={currentMainName}
+                    className="avatar-real"
+                    width={450}
+                    height={450}
+                  />
+                )}
                 <Image
                   src="/pictures/sakura_avatar.png"
                   alt="Frame"
@@ -550,7 +655,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                       style={{
                         display: "grid",
                         gridTemplateColumns:
-                          "repeat(auto-fit, minmax(350px, 1fr))",
+                          "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
                         gap: "30px",
                       }}
                     >
@@ -574,7 +679,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                             >
                               {box.title}
                             </h3>
-                            {box.items.map((it, i) => (
+                            {(Array.isArray(box.items) ? box.items : []).map((it, i) => (
                               <div
                                 key={i}
                                 style={{
@@ -634,7 +739,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                   >
                     ❖ {t.cat_lang}
                   </h3>
-                                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("lang-certs", -1)}>&#10094;</button><div className="carousel-container" id="lang-certs">
+                                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("lang-certs", -1)}>&#10094;</button><div className="carousel-container" id="lang-certs">
 {dbLangCerts.length > 0 ? (
                       dbLangCerts.map((p, i) => (
                         <ScrollReveal key={p.id} delay={i * 0.1}>
@@ -676,10 +781,10 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                     ) : (
                       <EmptyState
                         lang={currentLang}
-                        message="Chưa có chứng chỉ 🍃"
+                        message={emptyCertMessage}
                       />
                     )}
-                  </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("lang-certs", 1)}>&#10095;</button></div>
+                  </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("lang-certs", 1)}>&#10095;</button></div>
 
                   <h3
                     style={{
@@ -692,7 +797,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                   >
                     ❖ {t.cat_tech}
                   </h3>
-                                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("tech-certs", -1)}>&#10094;</button><div className="carousel-container" id="tech-certs">
+                                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("tech-certs", -1)}>&#10094;</button><div className="carousel-container" id="tech-certs">
 {dbTechCerts.length > 0 ? (
                       dbTechCerts.map((p, i) => (
                         <ScrollReveal key={p.id} delay={i * 0.1}>
@@ -734,10 +839,10 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                     ) : (
                       <EmptyState
                         lang={currentLang}
-                        message="Chưa có chứng chỉ 🍃"
+                        message={emptyCertMessage}
                       />
                     )}
-                  </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("tech-certs", 1)}>&#10095;</button></div>
+                  </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("tech-certs", 1)}>&#10095;</button></div>
 
                   <h3
                     style={{
@@ -756,7 +861,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                         ? "その他の証明書"
                         : "Other Certificates"}
                   </h3>
-                                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("other-certs", -1)}>&#10094;</button><div className="carousel-container" id="other-certs">
+                                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("other-certs", -1)}>&#10094;</button><div className="carousel-container" id="other-certs">
 {dbOtherCerts.length > 0 ? (
                       dbOtherCerts.map((p, i) => (
                         <ScrollReveal key={p.id} delay={i * 0.1}>
@@ -798,10 +903,10 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                     ) : (
                       <EmptyState
                         lang={currentLang}
-                        message="Chưa có chứng chỉ 🍃"
+                        message={emptyCertMessage}
                       />
                     )}
-                  </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("other-certs", 1)}>&#10095;</button></div>
+                  </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("other-certs", 1)}>&#10095;</button></div>
                 </JapaneseScroll>
 </ScrollReveal>
               </section>
@@ -859,7 +964,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                     {t.achievements_desc}
                   </p>
                   {dbAchievements.length > 0 ? (
-                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("achievements", -1)}>&#10094;</button><div className="carousel-container" id="achievements">
+                    <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("achievements-carousel", -1)}>&#10094;</button><div className="carousel-container" id="achievements-carousel">
                       {dbAchievements.map((p, i) => (
                         <ScrollReveal key={p.id} delay={i * 0.1}>
                           <Link
@@ -896,7 +1001,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                           </Link>
                         </ScrollReveal>
                       ))}
-                    </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("achievements", 1)}>&#10095;</button></div>
+                    </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("achievements-carousel", 1)}>&#10095;</button></div>
                   ) : (
                     <EmptyState lang={currentLang} />
                   )}
@@ -950,7 +1055,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                                   gap: "12px",
                                 }}
                               >
-                                {box.items.map((it, i) => (
+                                {(Array.isArray(box.items) ? box.items : []).map((it, i) => (
                                   <div
                                     key={i}
                                     style={{
@@ -1025,7 +1130,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                           >
                             {group.title}
                           </h3>
-                          {group.items.map((item, i) => (
+                          {(Array.isArray(group.items) ? group.items : []).map((item, i) => (
                             <ScrollReveal key={item.id} delay={i * 0.1}>
                               <div
                                 style={{
@@ -1085,7 +1190,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                                     </span>
                                   </div>
                                   <ul style={{ paddingLeft: 20 }}>
-                                    {item.details.map((l, idx) => (
+                                    {(Array.isArray(item.details) ? item.details : []).map((l, idx) => (
                                       <li
                                         key={idx}
                                         style={{
@@ -1154,8 +1259,16 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                         }}
                       >
                         {projSort === "newest"
-                          ? "⌚ Newest First"
-                          : "⌛ Oldest First"}
+                          ? currentLang === "vi"
+                            ? "⌚ Mới nhất"
+                            : currentLang === "jp"
+                              ? "⌚ 最新順"
+                              : "⌚ Newest First"
+                          : currentLang === "vi"
+                            ? "⌛ Cũ nhất"
+                            : currentLang === "jp"
+                              ? "⌛ 古い順"
+                              : "⌛ Oldest First"}
                       </button>
                     </div>
 
@@ -1195,7 +1308,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                             </span>
                           </h3>
                           {filteredData.length > 0 ? (
-                            <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel(cat.id, -1)}>&#10094;</button><div className="carousel-container" id={cat.id}>
+                            <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel(cat.id, -1)}>&#10094;</button><div className="carousel-container" id={cat.id}>
                               {filteredData.map((p, i) => (
                                 <ScrollReveal key={p.id} delay={i * 0.1}>
                                   <Link
@@ -1260,9 +1373,10 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                                             color: "#aaa",
                                           }}
                                         >
-                                          {new Date(
+                                          {formatDateStable(
                                             p.createdAt,
-                                          ).toLocaleDateString()}
+                                            currentLang,
+                                          )}
                                         </span>
                                         <span
                                           style={{
@@ -1272,14 +1386,18 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                                             textTransform: "uppercase",
                                           }}
                                         >
-                                          Details →
+                                          {currentLang === "vi"
+                                            ? "Chi tiết →"
+                                            : currentLang === "jp"
+                                              ? "詳細 →"
+                                              : "Details →"}
                                         </span>
                                       </div>
                                     </div>
                                   </Link>
                                 </ScrollReveal>
                               ))}
-                            </div><button className="nav-btn next-btn" onClick={() => scrollCarousel(cat.id, 1)}>&#10095;</button></div>
+                            </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel(cat.id, 1)}>&#10095;</button></div>
                           ) : (
                             <EmptyState lang={currentLang} />
                           )}
@@ -1338,7 +1456,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                       </Link>
                     </div>
                     {latestPosts.length > 0 ? (
-                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("blog-posts", -1)}>&#10094;</button><div className="carousel-container" id="blog-posts">
+                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("blog-posts", -1)}>&#10094;</button><div className="carousel-container" id="blog-posts">
                         {latestPosts.map((p, i) => (
                           <ScrollReveal key={p.id} delay={i * 0.1}>
                             <Link
@@ -1378,13 +1496,13 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                                 <span
                                   style={{ fontSize: "0.8rem", color: "#aaa" }}
                                 >
-                                  {new Date(p.createdAt).toLocaleDateString()}
+                                  {formatDateStable(p.createdAt, currentLang)}
                                 </span>
                               </div>
                             </Link>
                           </ScrollReveal>
                         ))}
-                      </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("blog-posts", 1)}>&#10095;</button></div>
+                      </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("blog-posts", 1)}>&#10095;</button></div>
                     ) : (
                       <EmptyState lang={currentLang} />
                     )}
@@ -1421,7 +1539,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                       ❖ {t.cat_it_event || "IT Events"}
                     </h3>
                     {dbItEvents.length > 0 ? (
-                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("it-events", -1)}>&#10094;</button><div className="carousel-container" id="it-events">
+                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("it-events", -1)}>&#10094;</button><div className="carousel-container" id="it-events">
                         {dbItEvents.map((p, i) => (
                           <ScrollReveal key={p.id} delay={i * 0.1}>
                             <Link
@@ -1458,7 +1576,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                             </Link>
                           </ScrollReveal>
                         ))}
-                      </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("it-events", 1)}>&#10095;</button></div>
+                      </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("it-events", 1)}>&#10095;</button></div>
                     ) : (
                       <EmptyState lang={currentLang} />
                     )}
@@ -1481,7 +1599,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                           : "Other Events"}
                     </h3>
                     {dbOtherEvents.length > 0 ? (
-                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button className="nav-btn prev-btn" onClick={() => scrollCarousel("other-events", -1)}>&#10094;</button><div className="carousel-container" id="other-events">
+                      <div className="carousel-wrapper" style={{ marginBottom: "30px" }}><button type="button" aria-label="Previous" className="nav-btn prev-btn" onClick={() => scrollCarousel("other-events", -1)}>&#10094;</button><div className="carousel-container" id="other-events">
                         {dbOtherEvents.map((p, i) => (
                           <ScrollReveal key={p.id} delay={i * 0.1}>
                             <Link
@@ -1518,7 +1636,7 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                             </Link>
                           </ScrollReveal>
                         ))}
-                      </div><button className="nav-btn next-btn" onClick={() => scrollCarousel("other-events", 1)}>&#10095;</button></div>
+                      </div><button type="button" aria-label="Next" className="nav-btn next-btn" onClick={() => scrollCarousel("other-events", 1)}>&#10095;</button></div>
                     ) : (
                       <EmptyState lang={currentLang} />
                     )}
@@ -1609,48 +1727,50 @@ export default function SakuraHomeClient({ initialData }: { initialData: any }) 
                                   gap: "15px",
                                 }}
                               >
-                                {box.items.map((item, idx) => {
+                                {(Array.isArray(box.items) ? box.items : []).map((item, idx) => {
                                   let content;
-                                  const val = item.value;
-                                  if (val.includes("@")) {
+                                  const val = typeof item.value === "string" ? item.value.trim() : "";
+                                  const safeUrl = sanitizeExternalUrl(val);
+                                  // Check http(s) URL BEFORE email so URLs containing '@' (e.g. youtube.com/@user, tiktok.com/@user) stay proper links
+                                  if (safeUrl) {
                                     content = (
                                       <a
-                                        href={`mailto:${val}`}
-                                        style={{
-                                          color: "#5d4037",
-                                          fontWeight: "bold",
-                                          textDecoration: "none",
-                                          transition: "0.3s",
-                                        }}
-                                        className="hover:text-[#ff69b4]"
-                                      >
-                                        {val} ✉
-                                      </a>
-                                    );
-                                  } else if (val.startsWith("http")) {
-                                    content = (
-                                      <a
-                                        href={val}
+                                        href={safeUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
+                                        className="contact-link-url"
                                         style={{
                                           color: "#007bff",
                                           fontWeight: "bold",
                                           textDecoration: "none",
                                           wordBreak: "break-all",
                                         }}
-                                        className="hover:underline"
                                       >
                                         {val} ↗
                                       </a>
                                     );
+                                  } else if (isSingleValidEmail(val)) {
+                                    content = (
+                                      <a
+                                        href={`mailto:${val}`}
+                                        className="contact-link-email"
+                                        style={{
+                                          color: "#5d4037",
+                                          fontWeight: "bold",
+                                          textDecoration: "none",
+                                          transition: "0.3s",
+                                        }}
+                                      >
+                                        {val} ✉
+                                      </a>
+                                    );
                                   } else if (
-                                    val.match(/^[0-9+ ]+$/) &&
-                                    val.length > 8
+                                    val.match(/^[0-9+ -]+$/) &&
+                                    val.replace(/\D/g, "").length >= 8
                                   ) {
                                     content = (
                                       <a
-                                        href={`tel:${val.replace(/\s/g, "")}`}
+                                        href={`tel:${val.replace(/[\s-]/g, "")}`}
                                         style={{
                                           color: "#28a745",
                                           fontWeight: "bold",
