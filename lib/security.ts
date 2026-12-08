@@ -131,9 +131,13 @@ export function sanitizeExternalUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   if (!trimmed || trimmed.length > 2048) return null;
+  if (!/^https?:\/\//i.test(trimmed)) return null;
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+    if (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      Boolean(parsed.hostname)
+    ) {
       return parsed.toString();
     }
     return null;

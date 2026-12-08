@@ -1,6 +1,3 @@
-/* @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+JP:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Zen+Kurenaido&display=swap'); */
-
 :root {
   --primary: #ff4d85; /* Sâu hơn một chút so với #ff69b4 */
   --primary-light: #ffb7c5; /* Hồng nhạt Sakura */
@@ -39,6 +36,11 @@ body::before {
   z-index: -1;
 }
 
+.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 a {
   text-decoration: none;
   color: inherit;
@@ -49,10 +51,25 @@ ul {
   list-style: none;
 }
 
+.contact-link-email:hover {
+  color: #ff69b4 !important;
+}
+
+.contact-link-url:hover {
+  text-decoration: underline !important;
+}
+
+/* Keep unlabelled fenced markdown code blocks cleanly styled inside <pre> */
+.blog-content pre code {
+  background: transparent !important;
+  color: #5d4037 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
 /* =========================================
    🌸 NAVBAR & TOP BAR (2 HÀNG)
 ========================================= */
-/* Cấm rớt dòng và thiết lập cơ bản */
 .desktop-text {
   display: inline;
 }
@@ -82,7 +99,7 @@ ul {
   justify-content: space-between;
   /* Japanese architecture / lacquer roof edge */
   border-bottom: 4px solid #8e0000;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 -1px 0 #d4af37, inset 0 -2px 0 rgba(0,0,0,0.5);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 -1px 0 #d4af37, inset 0 -2px 0 rgba(0, 0, 0, 0.5);
   transition: all 0.3s ease;
 }
 
@@ -167,7 +184,7 @@ ul {
   color: #2c1f18; /* Dark Japanese ink color */
   font-weight: 700;
   font-size: 0.95rem;
-  font-family: 'Noto Serif', 'Times New Roman', serif;
+  font-family: var(--font-noto-serif), 'Times New Roman', serif;
   padding: 4px 10px;
   background: transparent;
   transition: all 0.3s;
@@ -177,7 +194,7 @@ ul {
 
 .nav-link:hover {
   color: #a70000; /* Deep red on hover */
-  text-shadow: 0px 0px 8px rgba(167,0,0,0.2);
+  text-shadow: 0px 0px 8px rgba(167, 0, 0, 0.2);
 }
 
 .nav-right {
@@ -199,7 +216,7 @@ ul {
   border: 1px solid #00ff41;
   padding: 0 16px;
   border-radius: 25px;
-  font-family: var(--font-noto-sans);
+  font-family: var(--font-noto-sans), sans-serif;
   font-size: 0.85rem;
   font-weight: bold;
   white-space: nowrap;
@@ -226,7 +243,7 @@ ul {
   color: #fff3b0; /* Gold text */
   padding: 0 20px;
   border-radius: 4px; /* Less rounded for traditional feel */
-  font-family: 'Noto Serif', 'Times New Roman', serif;
+  font-family: var(--font-noto-serif), 'Times New Roman', serif;
   font-weight: bold;
   font-size: 0.85rem;
   white-space: nowrap;
@@ -235,208 +252,11 @@ ul {
   height: 38px;
 }
 
-.btn-cv:hover {
+.btn-cv:hover:not(.disabled) {
   transform: translateY(-2px);
   background: linear-gradient(135deg, #a70000, #e53935);
   color: #ffffff;
   box-shadow: 0 6px 15px rgba(167, 0, 0, 0.6), inset 0 0 8px rgba(212, 175, 55, 0.8);
-}
-
-/* =========================================
-   📱 RESPONSIVE MOBILE FIXES (CHỈ ÁP DỤNG CHO ĐIỆN THOẠI)
-========================================= */
-@media (max-width: 900px) {
-  .desktop-text {
-    display: none !important;
-  }
-
-  .desktop-only-flex {
-    display: none !important;
-  }
-
-  .mobile-only {
-    display: block !important;
-  }
-
-  .navbar {
-    padding: 10px 15px;
-    height: 65px;
-    flex-direction: row !important;
-  }
-
-  /* Bóp sát 2 góc, ở giữa thả lỏng */
-  .nav-mobile-container {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .nav-left {
-    width: auto;
-    gap: 8px;
-    flex-shrink: 1;
-    min-width: 0;
-  }
-
-  .nav-logo-img {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-  }
-
-  .nav-logo-text h1 {
-    font-size: 0.95rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    margin-bottom: 0;
-  }
-
-  .nav-logo-text span {
-    font-size: 0.65rem;
-  }
-
-  .nav-right {
-    width: auto;
-    gap: 8px !important;
-    justify-content: flex-end;
-    flex-shrink: 0;
-    flex-wrap: nowrap;
-  }
-
-  /* Nút Hacker & CV dạng tròn */
-  .btn-switch-theme,
-  .btn-cv {
-    padding: 0 !important;
-    width: 35px !important;
-    height: 35px !important;
-    border-radius: 50% !important;
-    font-size: 1.1rem !important;
-    display: flex !important;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .mobile-menu-btn {
-    background: transparent;
-    border: none;
-    color: #ff69b4;
-    font-size: 1.8rem;
-    cursor: pointer;
-    padding: 0 2px;
-    display: flex;
-    align-items: center;
-  }
-
-  .mobile-dropdown-menu {
-    position: absolute;
-    top: 65px;
-    left: 0;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(15px);
-    display: flex !important;
-    flex-direction: column;
-    padding: 10px 20px;
-    gap: 8px;
-    border-bottom: 2px solid #ffc1e3;
-    box-shadow: 0 10px 20px rgba(255, 105, 180, 0.2);
-    animation: fadeInUp 0.2s ease;
-    max-height: 70vh;
-    overflow-y: auto;
-  }
-
-  .mobile-dropdown-menu .nav-link {
-    font-size: 0.95rem;
-    padding: 8px 10px;
-    border-bottom: 1px solid #fff0f5;
-    width: 100%;
-    text-align: left;
-  }
-
-  .mobile-dropdown-menu .nav-active-line {
-    display: none;
-  }
-
-  /* MÀN HÌNH CHÍNH (HERO) */
-  .hero-section {
-    flex-direction: column-reverse;
-    padding: 120px 20px 50px;
-    text-align: center;
-    gap: 30px;
-  }
-
-  .hero-image-container {
-    width: 250px !important;
-    height: 250px !important;
-    margin: 0 auto;
-  }
-
-  .hero-name {
-    font-size: 2.5rem !important;
-    margin-bottom: 5px;
-  }
-
-  .hero-text h2 {
-    font-size: 1.2rem !important;
-  }
-
-  .hero-names-box {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .hero-btns {
-    flex-direction: column;
-    width: 100%;
-    gap: 10px;
-  }
-
-  .btn-big {
-    width: 100%;
-    text-align: center;
-    padding: 12px 20px;
-    font-size: 0.95rem;
-  }
-
-  /* QUY HOẠCH NÚT CHỨC NĂNG (GÓC DƯỚI) */
-  .ai-model-container {
-    width: 120px !important;
-    height: 160px !important;
-    left: -10px !important;
-    bottom: -10px !important;
-    pointer-events: none !important;
-  }
-
-  .global-audio-btn {
-    left: 15px !important;
-    bottom: 15px !important;
-    width: 40px !important;
-    height: 40px !important;
-  }
-
-  .lang-switcher-container {
-    left: 15px !important;
-    bottom: 65px !important;
-  }
-
-  .lang-switcher-container button {
-    width: 40px !important;
-    height: 40px !important;
-    font-size: 1.1rem !important;
-  }
-
-  .ai-chat-btn-container {
-    right: 15px !important;
-  }
-
-  .chat-window {
-    width: 90vw !important;
-    height: 60vh !important;
-    right: 5vw !important;
-    bottom: 75px !important;
-  }
 }
 
 /* =========================================
@@ -473,17 +293,15 @@ ul {
   margin-bottom: 10px;
   line-height: 1.1;
   letter-spacing: -1px;
-  
-  /* Traditional Japanese Red (Deep lacquer red) instead of transparent gradient */
-  color: #a70000; 
-  text-shadow: 2px 2px 0px #fff, 3px 3px 0px #f9a825, 4px 4px 15px rgba(167,0,0,0.3);
+  color: #a70000;
+  text-shadow: 2px 2px 0px #fff, 3px 3px 0px #f9a825, 4px 4px 15px rgba(167, 0, 0, 0.3);
   position: relative;
   display: inline-block;
 }
 
 /* Japanese Hanko (Seal stamp) next to the name */
 .hero-name::after {
-  content: '印'; /* "Seal" in Kanji */
+  content: '印';
   position: absolute;
   bottom: 5px;
   right: -35px;
@@ -492,11 +310,11 @@ ul {
   border: 2px solid #c62828;
   border-radius: 4px;
   padding: 1px 3px;
-  font-family: 'Noto Serif', serif;
+  font-family: var(--font-noto-serif-jp), var(--font-noto-serif), serif;
   font-weight: bold;
-  transform: rotate(-8deg); /* Slight natural rotation */
-  box-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-  background: rgba(255,255,255,0.7);
+  transform: rotate(-8deg);
+  box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+  background: rgba(255, 255, 255, 0.7);
 }
 
 .hero-names-box {
@@ -626,29 +444,32 @@ ul {
   position: relative;
   display: inline-block;
   padding: 20px 70px;
-  color: #8e0000; 
-  font-family: 'Noto Serif', 'Times New Roman', serif;
+  color: #8e0000;
+  font-family: var(--font-noto-serif), 'Times New Roman', serif;
   font-weight: 900;
   letter-spacing: 2px;
   z-index: 1;
-  text-shadow: 1px 1px 0px rgba(255,255,255,1), 2px 2px 4px rgba(142,0,0,0.2);
+  text-shadow: 1px 1px 0px rgba(255, 255, 255, 1), 2px 2px 4px rgba(142, 0, 0, 0.2);
 }
 
 /* The 3D Red Lacquer board with Japanese SVG pattern */
 .section-title span::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background-color: #8e0000;
-  background-image: 
-    linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.6) 100%), /* 3D Lighting */
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.6) 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5' stroke-opacity='0.15'%3E%3Ccircle cx='20' cy='20' r='20'/%3E%3Ccircle cx='0' cy='0' r='20'/%3E%3Ccircle cx='40' cy='0' r='20'/%3E%3Ccircle cx='0' cy='40' r='20'/%3E%3Ccircle cx='40' cy='40' r='20'/%3E%3C/g%3E%3C/svg%3E");
   border-radius: 12px;
-  border: 2px solid #ffca28; /* Golden rim */
-  box-shadow: 
-    0 15px 30px rgba(142, 0, 0, 0.4), /* Drop shadow */
-    inset 0 0 0 2px #ff8f00, /* Inner gold depth */
-    inset 0 5px 15px rgba(0,0,0,0.5); /* Inner frame shadow */
+  border: 2px solid #ffca28;
+  box-shadow:
+    0 15px 30px rgba(142, 0, 0, 0.4),
+    inset 0 0 0 2px #ff8f00,
+    inset 0 5px 15px rgba(0, 0, 0, 0.5);
   z-index: -2;
 }
 
@@ -656,19 +477,21 @@ ul {
 .section-title span::after {
   content: '';
   position: absolute;
-  top: 12px; left: 12px; right: 12px; bottom: 12px;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
   background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
   border-radius: 6px;
   border: 2px solid #e57373;
   z-index: -1;
-  box-shadow: 
-    0 5px 15px rgba(0,0,0,0.4), /* Drop shadow on the red board */
-    inset 0 0 0 2px #fffafa, /* Space between double borders */
-    inset 0 0 0 3px #ef5350, /* Inner red border */
-    inset 0 0 20px rgba(255,183,178,0.2); /* Inner soft glow */
+  box-shadow:
+    0 5px 15px rgba(0, 0, 0, 0.4),
+    inset 0 0 0 2px #fffafa,
+    inset 0 0 0 3px #ef5350,
+    inset 0 0 20px rgba(255, 183, 178, 0.2);
 }
 
-/* Thêm class text-gradient */
 .text-gradient-sakura {
   background: var(--primary-gradient);
   -webkit-background-clip: text;
@@ -679,7 +502,7 @@ ul {
 }
 
 .glass-box {
-  background: #fffafa; /* Light sakura white */
+  background: #fffafa;
   background-image: radial-gradient(#ffd1dc 1px, transparent 1px);
   background-size: 20px 20px;
   padding: 40px;
@@ -697,7 +520,7 @@ ul {
 }
 
 .project-card {
-  background: #fffafa; /* Light sakura white */
+  background: #fffafa;
   background-image: radial-gradient(#ffd1dc 1px, transparent 1px);
   background-size: 20px 20px;
   border-radius: 20px;
@@ -734,16 +557,6 @@ ul {
   transform: scale(1.08) rotate(1deg);
 }
 
-.petal {
-  position: fixed;
-  background: #ffc0cb;
-  border-radius: 100% 0 100% 0;
-  opacity: 0.6;
-  z-index: -1;
-  top: -20px;
-  pointer-events: none;
-}
-
 /* =========================================
    🌸 CUSTOM CURSOR
 ========================================= */
@@ -772,6 +585,8 @@ h4,
 h5,
 span,
 input[type="text"],
+input[type="email"],
+input[type="password"],
 textarea,
 .nav-logo-text {
   cursor: url('/cursors/Sakura_TextSel.cur'), text;
@@ -779,7 +594,7 @@ textarea,
 
 .loading,
 body[data-loading="true"] {
-  cursor: url('/cursors/Sakura_Busy.ani'), wait;
+  cursor: wait;
 }
 
 button:disabled,
@@ -808,8 +623,8 @@ button:disabled,
   cursor: url('/cursors/Sakura_ResizeDiagonalRight.cur'), nesw-resize;
 }
 
-.help,
-[title] {
+/* Only apply help cursor explicitly on .help (do not override buttons/links that carry tooltip `title`) */
+.help {
   cursor: url('/cursors/Sakura_Help.cur'), help;
 }
 
@@ -824,36 +639,6 @@ button:disabled,
   box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
   opacity: 0.8;
   animation: cursorFall 1s linear forwards;
-}
-
-.btn-switch-theme {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  background: #1a1a1a;
-  color: #00ff41;
-  border: 1px solid #00ff41;
-  padding: 0 16px;
-  border-radius: 25px;
-  /* Bo tròn đều */
-  font-family: var(--font-noto-sans);
-  font-size: 0.85rem;
-  font-weight: bold;
-  white-space: nowrap;
-  /* QUAN TRỌNG: Chống rớt chữ xuống dòng */
-  text-decoration: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
-  height: 38px;
-  /* Cố định chiều cao */
-}
-
-.btn-switch-theme:hover {
-  background: #00ff41;
-  color: #1a1a1a;
-  box-shadow: 0 0 15px rgba(0, 255, 65, 0.8);
-  transform: translateY(-2px);
 }
 
 .svg-text-draw {
@@ -874,7 +659,6 @@ button:disabled,
     transform: translate(-50%, -50%) rotate(0deg) scale(1);
     opacity: 1;
   }
-
   100% {
     transform: translate(-50%, 50px) rotate(180deg) scale(0.5);
     opacity: 0;
@@ -895,16 +679,12 @@ button:disabled,
 }
 
 @keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
-
+  0%,
   100% {
     transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
   }
 }
 
@@ -913,16 +693,9 @@ button:disabled,
     opacity: 0;
     transform: translateY(20px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes spin {
-  100% {
-    transform: rotate(360deg);
   }
 }
 
@@ -932,66 +705,123 @@ button:disabled,
   }
 }
 
+@keyframes typingBounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-4px);
+  }
+}
+
+.typing-dot {
+  display: inline-block;
+  animation: typingBounce 1s infinite ease-in-out;
+}
+
 .font-dancing {
-  font-family: 'Dancing Script', cursive;
+  font-family: var(--font-dancing), cursive;
   font-weight: 700;
 }
 
 .font-jp-hand {
-  font-family: 'Zen Kurenaido', sans-serif;
+  font-family: var(--font-noto-serif-jp), serif;
   font-weight: 400;
 }
 
 /* =========================================
-   📱 RESPONSIVE MOBILE FIXES (CHỈ ÁP DỤNG CHO ĐIỆN THOẠI)
+   🌸 CAROUSEL SAKURA
 ========================================= */
-/* Mặc định trên PC: Hiện chữ trong nút Hacker/CV, Ẩn nút Hamburger */
-.desktop-text {
-  display: inline;
-}
-
-.mobile-only {
-  display: none !important;
-}
-
-.desktop-only-flex {
+.carousel-wrapper {
+  position: relative;
   display: flex;
+  align-items: center;
+  margin: 0 -10px;
 }
 
-/* KHI MÀN HÌNH NHỎ HƠN 900px (ĐIỆN THOẠI / TABLET DỌC) */
-@media (max-width: 900px) {
+.carousel-container {
+  display: flex;
+  overflow-x: auto;
+  gap: 30px;
+  padding: 15px 10px;
+  width: 100%;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
 
-  /* --- 1. SỬA LỖI NAVBAR BỊ TRÀN & RỚT DÒNG --- */
+.carousel-container::-webkit-scrollbar {
+  display: none;
+}
+
+.carousel-container > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+  min-width: 300px !important;
+  width: 300px !important;
+}
+
+.nav-btn {
+  background: #fdfbf7;
+  color: #8e0000;
+  border: 2px solid #d4af37;
+  border-radius: 50%;
+  font-size: 20px;
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 4px 10px rgba(142, 0, 0, 0.2);
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.nav-btn:hover {
+  background: #8e0000;
+  color: #fff3b0;
+  border-color: #ffca28;
+  transform: scale(1.1);
+  box-shadow: 0 6px 15px rgba(142, 0, 0, 0.4);
+}
+
+.prev-btn {
+  margin-right: -15px;
+}
+
+.next-btn {
+  margin-left: -15px;
+}
+
+/* =========================================
+   📱 RESPONSIVE MOBILE FIXES (<= 900px)
+========================================= */
+@media (max-width: 900px) {
   .desktop-text {
     display: none !important;
   }
 
-  /* Ẩn chữ HACKER VER và CV đi cho gọn */
   .desktop-only-flex {
     display: none !important;
   }
 
-  /* Ẩn cái Menu ngang dằng dặc của PC */
   .mobile-only {
     display: block !important;
   }
 
-  /* Hiện nút Hamburger ☰ */
-
-  /* Ép Navbar thành 1 dòng ngang, không cho phép rớt dòng */
   .navbar {
     padding: 10px 15px;
     height: 65px;
     display: flex;
     flex-direction: row !important;
-    /* Quan trọng: Bắt buộc nằm ngang */
     align-items: center;
     justify-content: space-between;
     flex-wrap: nowrap;
-    /* Quan trọng: Tuyệt đối không rớt dòng */
   }
 
-  /* Cụm Logo bên trái (Ép nhỏ lại) */
   .nav-left {
     width: auto;
     gap: 8px;
@@ -1006,7 +836,7 @@ button:disabled,
   }
 
   .nav-logo-text h1 {
-    font-size: 1rem;
+    font-size: 0.95rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1017,15 +847,14 @@ button:disabled,
     font-size: 0.65rem;
   }
 
-  /* Cụm Nút bên phải (Ép nhỏ thành hình tròn) */
   .nav-right {
+    width: auto;
+    gap: 8px !important;
+    justify-content: flex-end;
     flex-shrink: 0;
-    gap: 10px !important;
-    display: flex;
-    align-items: center;
+    flex-wrap: nowrap;
   }
 
-  /* Biến nút Hacker và CV thành hình tròn chứa Icon */
   .btn-switch-theme,
   .btn-cv {
     padding: 0 !important;
@@ -1038,80 +867,30 @@ button:disabled,
     align-items: center;
   }
 
-  /* Thiết kế nút Hamburger (Menu thả xuống) */
   .mobile-menu-btn {
     background: transparent;
     border: none;
-    color: #ff69b4;
-    font-size: 2rem;
+    color: #8e0000;
+    font-size: 1.8rem;
     cursor: pointer;
     padding: 0 2px;
     display: flex;
     align-items: center;
   }
 
-  /* --- 2. SỬA LỖI MÀN HÌNH CHÍNH (HERO SECTION) QUÁ TO --- */
-  .hero-section {
-    flex-direction: column-reverse;
-    /* Đẩy chữ xuống dưới, ảnh lên trên */
-    padding: 120px 20px 50px;
-    /* Thụt lề lại */
-    text-align: center;
-    gap: 30px;
-  }
-
-  /* Bóp nhỏ khung chứa ảnh đại diện */
-  .hero-image-container {
-    width: 250px !important;
-    height: 250px !important;
-    margin: 0 auto;
-  }
-
-  /* Thu nhỏ chữ "David Miller" */
-  .hero-name {
-    font-size: 2.5rem !important;
-    margin-bottom: 5px;
-  }
-
-  /* Thu nhỏ chữ Typewriter ("I am a Developer") */
-  .hero-text h2 {
-    font-size: 1.2rem !important;
-  }
-
-  /* Canh giữa các huy hiệu ngôn ngữ */
-  .hero-names-box {
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  /* Xếp dọc các nút "View Projects", "Contact Me" */
-  .hero-btns {
-    flex-direction: column;
-    width: 100%;
-    gap: 10px;
-  }
-
-  .btn-big {
-    width: 100%;
-    text-align: center;
-    padding: 12px 20px;
-    font-size: 0.95rem;
-  }
-
-  /* --- 3. MENU THẢ XUỐNG CỦA MOBILE (KHI BẤM ☰) --- */
   .mobile-dropdown-menu {
     position: absolute;
     top: 65px;
     left: 0;
     width: 100%;
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(15px);
     display: flex !important;
     flex-direction: column;
     padding: 10px 20px;
     gap: 8px;
-    border-bottom: 2px solid #ffc1e3;
-    box-shadow: 0 10px 20px rgba(255, 105, 180, 0.2);
+    border-bottom: 2px solid #d4af37;
+    box-shadow: 0 10px 20px rgba(142, 0, 0, 0.15);
     animation: fadeInUp 0.2s ease;
     max-height: 70vh;
     overflow-y: auto;
@@ -1129,92 +908,85 @@ button:disabled,
     display: none;
   }
 
-  /* Ẩn gạch chân trên mobile */
+  .hero-section {
+    flex-direction: column-reverse;
+    padding: 120px 20px 50px;
+    text-align: center;
+    gap: 30px;
+  }
 
-  /* Thu nhỏ thẻ dự án/kỹ năng để vừa màn hình dọc */
+  .hero-image-container {
+    width: 250px !important;
+    height: 250px !important;
+    margin: 0 auto;
+  }
+
+  .hero-name {
+    font-size: 2.5rem !important;
+    margin-bottom: 5px;
+  }
+
+  .hero-text h2 {
+    font-size: 1.2rem !important;
+  }
+
+  .hero-names-box {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hero-btns {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .btn-big {
+    width: 100%;
+    text-align: center;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+  }
+
   .section-title {
     font-size: 1.8rem;
+  }
+
+  .section-title span {
+    padding: 16px 32px;
   }
 
   .glass-box {
     padding: 20px !important;
     border-radius: 20px !important;
   }
-}
 
-/* CAROUSEL SAKURA */
-.carousel-wrapper { position: relative; display: flex; align-items: center; margin: 0 -10px; }
-.carousel-container { display: flex; overflow-x: auto; gap: 30px; padding: 15px 10px; width: 100%; scrollbar-width: none; scroll-snap-type: x mandatory; }
-.carousel-container::-webkit-scrollbar { display: none; }
-.carousel-container > * { scroll-snap-align: start; flex-shrink: 0; min-width: 300px !important; width: 300px !important; }
-.nav-btn { 
-    background: #fdfbf7; 
-    color: #8e0000; 
-    border: 2px solid #d4af37; 
-    border-radius: 50%;
-    font-size: 20px; 
-    width: 45px; 
-    height: 45px; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    cursor: pointer; 
-    transition: 0.3s; 
-    box-shadow: 0 4px 10px rgba(142, 0, 0, 0.2); 
-    z-index: 2; 
-    flex-shrink: 0;
-}
-.nav-btn:hover { 
-    background: #8e0000; 
-    color: #fff3b0; 
-    border-color: #ffca28;
-    transform: scale(1.1); 
-    box-shadow: 0 6px 15px rgba(142, 0, 0, 0.4);
-}
-.prev-btn { margin-right: -15px; }
-.next-btn { margin-left: -15px; }
-/* =========================================
-   <؋� EMA BOARD (GUESTBOOK)
-========================================= */
-.ema-card {
-  background: linear-gradient(135deg, #f5d3a5, #d2a679);
-  clip-path: polygon(50% 0%, 100% 15%, 100% 100%, 0% 100%, 0% 15%);
-  width: 160px;
-  height: 220px;
-  padding: 40px 15px 15px;
-  position: relative;
-  box-shadow: 0 10px 15px rgba(0,0,0,0.2);
-  display: flex;
-  flex-direction: column;
-  color: #4e342e;
-  font-family: 'Noto Serif JP', serif;
-  transform-origin: top center;
-  animation: emaSwing 3s infinite ease-in-out alternate;
-}
+  .global-audio-btn {
+    left: 15px !important;
+    bottom: 15px !important;
+    width: 40px !important;
+    height: 40px !important;
+  }
 
-@keyframes emaSwing {
-  0% { transform: rotate(-3deg); }
-  100% { transform: rotate(3deg); }
-}
+  .lang-switcher-container {
+    left: 15px !important;
+    bottom: 65px !important;
+  }
 
-.ema-hole {
-  position: absolute;
-  top: 15px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 10px;
-  height: 10px;
-  background: rgba(255, 255, 255, 0.4);
-  border-radius: 50%;
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
-}
+  .lang-switcher-container button {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1.1rem !important;
+  }
 
-.ema-string {
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  width: 2px;
-  height: 40px;
-  background: #c62828;
-}
+  .ai-chat-btn-container {
+    right: 15px !important;
+  }
 
+  .chat-window {
+    width: 90vw !important;
+    height: 60vh !important;
+    right: 5vw !important;
+    bottom: 75px !important;
+  }
+}

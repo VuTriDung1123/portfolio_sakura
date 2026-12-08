@@ -10,29 +10,32 @@ datasource db {
 
 model Post {
   // Giữ nguyên uuid() của cấu trúc cũ để không bị lỗi ID
-  id        String   @id @default(uuid()) 
-  
+  id String @id @default(uuid())
+
   // Ánh xạ (Map) dữ liệu cột cũ sang trường mới
-  titleVi   String   @map("title")
-  titleEn   String   @default("")
-  titleJp   String   @default("")
-  
-  contentVi String   @db.Text @map("content")
-  contentEn String   @db.Text @default("")
-  contentJp String   @db.Text @default("")
-  
+  titleVi String @map("title")
+  titleEn String @default("")
+  titleJp String @default("")
+
+  contentVi String @db.Text @map("content")
+  contentEn String @db.Text @default("")
+  contentJp String @db.Text @default("")
+
   tag       String?
   images    String   @default("[]")
   createdAt DateTime @default(now())
+
+  @@index([tag, createdAt])
+  @@index([createdAt])
 }
 
 model PageSection {
-  id          String   @id @default(uuid())
-  sectionKey  String   @unique 
-  contentEn   String   @db.Text
-  contentVi   String   @db.Text
-  contentJp   String   @db.Text
-  updatedAt   DateTime @updatedAt
+  id         String   @id @default(uuid())
+  sectionKey String   @unique
+  contentEn  String   @db.Text
+  contentVi  String   @db.Text
+  contentJp  String   @db.Text
+  updatedAt  DateTime @updatedAt
 }
 
 model Visit {
@@ -40,6 +43,9 @@ model Visit {
   lang      String   // 'vi', 'en', 'jp'
   userAgent String?
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([lang])
 }
 
 model ChatLog {
@@ -48,16 +54,21 @@ model ChatLog {
   message   String   @db.Text
   response  String   @db.Text
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Guestbook {
   id        String   @id @default(uuid())
   name      String
   message   String   @db.Text
-  icon      String   // '🌸', '🍡', '🦊', '⛩️', '🍵'
+  icon      String   // Whitelisted emoji icon
   row       Int      @default(0)
   col       Int      @default(0)
   createdAt DateTime @default(now())
+
+  @@index([row, col])
+  @@index([createdAt])
 }
 
 model Admin {

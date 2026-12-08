@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import GlobalAudio from "@/components/GlobalAudio";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -54,6 +55,7 @@ export default function RootLayout({
         className={`${notoSans.variable} ${notoSerif.variable} ${notoSerifJP.variable} ${dancingScript.variable} antialiased`}
       >
         <GlobalAudio />
+        <ServiceWorkerRegister />
         {children}
       </body>
     </html>
